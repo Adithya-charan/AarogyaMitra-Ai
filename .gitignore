@@ -1,0 +1,29 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+**/build/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Keep the packaged handover APK in deliverables/ unless excluded
+!deliverables/HC05-HealthWorker-Companion.apk
+
+# Keep Gradle wrapper jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local environment & IDE files
+local.properties
+.idea/
+*.iml
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# OS files
+.DS_Store
+Thumbs.db

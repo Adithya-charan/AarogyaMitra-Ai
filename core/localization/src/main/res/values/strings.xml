@@ -1,0 +1,287 @@
+<resources>
+    <string name="app_name">HC-05 Companion</string>
+    <string name="app_subtitle">Frontline Health-Worker Companion</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_visits">Visits</string>
+    <string name="nav_assistant">Assistant</string>
+    <string name="nav_households">Households</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Greetings & Home -->
+    <string name="greeting_morning">Good morning, %1$s</string>
+    <string name="greeting_afternoon">Good afternoon, %1$s</string>
+    <string name="greeting_evening">Good evening, %1$s</string>
+    <string name="worker_role_badge">%1$s · %2$s</string>
+    <string name="offline_status_compact">Offline Ready · Local DB</string>
+    <string name="offline_status_pending">%1$d Local Pending</string>
+    <string name="today_summary_title">Today\'s Household Visits</string>
+    <string name="daily_progress_label">%1$d of %2$d completed</string>
+    <string name="daily_progress_percent">%1$d%% complete</string>
+    <string name="metric_completed">Completed</string>
+    <string name="metric_remaining">Remaining</string>
+    <string name="metric_urgent">Urgent</string>
+    <string name="synthetic_data_notice">Synthetic field dataset for offline training &amp; development</string>
+
+    <!-- Sections -->
+    <string name="section_urgent_followup">Urgent Follow-Ups</string>
+    <string name="section_upcoming_appointments">Upcoming Immunisation &amp; ANC</string>
+    <string name="section_recent_activity">Recent Household Activity</string>
+    <string name="action_view_all">View all</string>
+    <string name="action_open">Open</string>
+    <string name="action_record_visit">Record Visit</string>
+    <string name="action_mark_complete">Complete</string>
+    <string name="action_protocols">Protocol Library</string>
+
+    <!-- Assistant & Emergency Banners -->
+    <string name="assistant_banner_title">Field Health Assistant</string>
+    <string name="assistant_banner_subtitle">Prepared offline workspace for clinical query support &amp; protocol lookup</string>
+    <string name="assistant_banner_cta">Open Assistant</string>
+    <string name="emergency_referral_title">Emergency Referral</string>
+    <string name="emergency_referral_subtitle">108 / 102 ambulance &amp; PHC triage log</string>
+    <string name="protocol_quick_title">Protocol Library</string>
+    <string name="protocol_quick_subtitle">Offline ANC, HBNC &amp; IMNCI guides</string>
+
+    <!-- Visits Screen -->
+    <string name="visits_title">Visit Schedule</string>
+    <string name="visits_subtitle">Village household rounds and follow-ups</string>
+    <string name="visits_search_hint">Search member, household ID, or reason</string>
+    <string name="filter_all">All</string>
+    <string name="filter_due_today">Pending</string>
+    <string name="filter_urgent">Urgent</string>
+    <string name="filter_completed">Completed</string>
+    <string name="action_add_visit">New Visit</string>
+    <string name="visit_status_pending">Pending</string>
+    <string name="visit_status_completed">Completed</string>
+    <string name="visit_status_referred">Referred</string>
+    <string name="visit_status_rescheduled">Rescheduled</string>
+    <string name="visit_type_anc">ANC Check-up</string>
+    <string name="visit_type_hbnc">HBNC Newborn</string>
+    <string name="visit_type_immunisation">Immunisation</string>
+    <string name="visit_type_followup">General Follow-up</string>
+    <string name="visit_type_nutrition">Nutrition Check</string>
+    <string name="visit_type_postnatal">Postnatal Care</string>
+    <string name="empty_visits_title">No matching visits</string>
+    <string name="empty_visits_desc">Try another filter or schedule a new household visit.</string>
+
+    <!-- Record Visit Modal -->
+    <string name="record_visit_sheet_title">Log Household Visit</string>
+    <string name="label_bp_optional">Blood Pressure (mmHg, optional)</string>
+    <string name="label_temp_optional">Temperature (°C, optional)</string>
+    <string name="label_field_notes">Field Observations &amp; Notes</string>
+    <string name="label_outcome">Visit Outcome</string>
+    <string name="action_save_visit">Save Visit Record</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- New Visit Sheet -->
+    <string name="new_visit_sheet_title">Schedule Household Visit</string>
+    <string name="label_select_household">Select Household</string>
+    <string name="label_member_name">Beneficiary Name</string>
+    <string name="label_visit_type">Visit Category</string>
+    <string name="label_priority">Priority</string>
+    <string name="label_reason">Visit Reason</string>
+
+    <!-- Assistant Screen -->
+    <string name="assistant_title">Field Assistant</string>
+    <string name="assistant_subtitle">Offline-prepared interface</string>
+    <string name="assistant_engine_status">Offline AI Engine: Not Loaded</string>
+    <string name="assistant_engine_desc">No external API or on-device LLM is active in this release. Prompts are logged locally and paired with verified reference protocols.</string>
+    <string name="assistant_open_protocols_btn">Browse Protocol Library</string>
+    <string name="assistant_input_hint">Type a field question or protocol topic…</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_clear">Clear</string>
+    <string name="assistant_quick_topics">Quick Protocol Topics</string>
+    <string name="assistant_topic_anc">ANC danger signs checklist</string>
+    <string name="assistant_topic_hbnc">HBNC Day 3 newborn checks</string>
+    <string name="assistant_topic_imm">Infant immunisation schedule</string>
+    <string name="assistant_topic_ors">Childhood diarrhoea ORS &amp; zinc</string>
+    <string name="assistant_placeholder_reply">Local AI inference is not connected in this build, so no automated medical advice is generated. Open the verified \"%1$s\" guide in the Protocol Library below for offline clinical reference.</string>
+    <string name="assistant_placeholder_reply_general">Local AI inference is not connected in this build, so no automated medical advice is generated. Please consult the verified offline Protocol Library or escalate urgent cases to the PHC Medical Officer.</string>
+    <string name="assistant_open_matched_protocol">Open %1$s</string>
+    <string name="assistant_voice_prepared">Voice input reserved for future offline speech module</string>
+
+    <!-- Households Screen -->
+    <string name="households_title">Households</string>
+    <string name="households_subtitle">%1$d synthetic records stored offline</string>
+    <string name="households_search_hint">Search head name, ID, or ward</string>
+    <string name="filter_high_risk">High Risk</string>
+    <string name="filter_anc">ANC</string>
+    <string name="filter_infant">Under-5</string>
+    <string name="action_add_household">Add Household</string>
+    <string name="risk_high">High Risk</string>
+    <string name="risk_moderate">Moderate</string>
+    <string name="risk_low">Standard</string>
+    <string name="members_count">%1$d members</string>
+    <string name="household_detail_members">Registered Members</string>
+    <string name="household_detail_visits">Recent &amp; Scheduled Visits</string>
+    <string name="household_detail_notes">Household Field Notes</string>
+    <string name="household_new_sheet_title">Register Synthetic Household</string>
+    <string name="label_head_name">Head of Household</string>
+    <string name="label_hamlet_ward">Ward / Hamlet</string>
+    <string name="label_landmark">Landmark</string>
+    <string name="label_risk_level">Risk Classification</string>
+    <string name="action_save_household">Save Household</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Worker Profile</string>
+    <string name="profile_id_label">Worker ID</string>
+    <string name="profile_phc_label">PHC Facility</string>
+    <string name="profile_subcentre_label">Sub-Centre</string>
+    <string name="profile_village_label">Assigned Area</string>
+    <string name="profile_section_tools">Clinical &amp; App Tools</string>
+    <string name="profile_protocol_library">Clinical Protocol Library</string>
+    <string name="profile_protocol_desc">Offline NHM reference checklists &amp; referral criteria</string>
+    <string name="profile_language_settings">Language Settings</string>
+    <string name="profile_language_desc">Active: %1$s</string>
+    <string name="profile_storage_title">Offline Database Status</string>
+    <string name="profile_storage_desc">%1$d households · %2$d visits stored locally in Room SQLite</string>
+    <string name="profile_reset_demo">Reset Synthetic Sample Data</string>
+    <string name="profile_reset_done">Synthetic sample dataset restored</string>
+
+    <!-- Language Settings -->
+    <string name="language_title">Language Settings</string>
+    <string name="language_subtitle">Select your preferred field interface language. Changes apply immediately offline.</string>
+    <string name="language_active_badge">Active</string>
+    <string name="language_extensible_note">Modular resource architecture supports adding regional Indian languages cleanly.</string>
+
+    <!-- Protocol Library -->
+    <string name="protocols_title">Protocol Library</string>
+    <string name="protocols_subtitle">Verified offline field checklists (static reference)</string>
+    <string name="protocols_tap_expand">Tap to inspect steps &amp; danger signs</string>
+
+    <string name="proto_anc_title">Antenatal Care (ANC) Danger Signs</string>
+    <string name="proto_anc_sub">Maternal screening &amp; immediate PHC referral triggers</string>
+    <string name="proto_anc_body">Check blood pressure, haemoglobin status, oedema, and foetal movement at every ANC contact.\n\nImmediate PHC/FRU referral signs:\n• Vaginal bleeding at any gestational age\n• Severe headache, blurred vision, or BP ≥ 140/90 mmHg\n• Convulsions or loss of consciousness\n• High fever with chills or foul-smelling discharge\n• Reduced or absent foetal movement after 20 weeks\n• Severe pallor with breathlessness at rest</string>
+
+    <string name="proto_hbnc_title">Home-Based Newborn Care (HBNC)</string>
+    <string name="proto_hbnc_sub">Day 1, 3, 7, 14, 21, 28, and 42 home visit checklist</string>
+    <string name="proto_hbnc_body">Essential checks during every newborn home visit:\n• Assess breastfeeding attachment and frequency (8+ feeds/24 hrs)\n• Check axillary temperature (normal 36.5°C – 37.5°C); ensure skin-to-skin warmth\n• Inspect umbilical cord stump for redness, pus, or bleeding (keep dry)\n• Count respiratory rate for 60 seconds (≥ 60 breaths/min indicates fast breathing)\n• Check weight gain and lethargy/poor feeding\n\nRefer immediately if: unable to feed, convulsions, chest indrawing, fever &gt; 37.5°C, or hypothermia &lt; 35.5°C.</string>
+
+    <string name="proto_imm_title">National Immunisation Schedule</string>
+    <string name="proto_imm_sub">Birth to 16 months primary vaccination milestones</string>
+    <string name="proto_imm_body">Standard UIP milestone checkpoints:\n• At Birth: BCG, OPV-0, Hepatitis B (birth dose)\n• 6 Weeks: OPV-1, Pentavalent-1, Rotavirus-1, fIPV-1, PCV-1\n• 10 Weeks: OPV-2, Pentavalent-2, Rotavirus-2\n• 14 Weeks: OPV-3, Pentavalent-3, fIPV-2, Rotavirus-3, PCV-2\n• 9–12 Months: MR-1 (Measles-Rubella), JE-1 (endemic districts), PCV-Booster, Vitamin A\n• 16–24 Months: DPT Booster-1, OPV Booster, MR-2, JE-2</string>
+
+    <string name="proto_ors_title">Childhood Diarrhoea — ORS &amp; Zinc</string>
+    <string name="proto_ors_sub">Home fluid management and dehydration red flags</string>
+    <string name="proto_ors_body">Management for acute watery diarrhoea without severe dehydration:\n• Prepare 1 packet WHO-ORS in 1 litre of clean drinking water (use within 24 hours)\n• Give ORS after every loose stool: 50–100 ml (&lt;2 yrs), 100–200 ml (2–10 yrs)\n• Zinc supplementation for 14 days: 10 mg/day (2–6 months), 20 mg/day (&gt;6 months)\n• Continue breastfeeding and age-appropriate feeding\n\nUrgent referral signs: sunken eyes, lethargy/unconsciousness, unable to drink, blood in stool, or skin pinch goes back very slowly.</string>
+
+    <string name="proto_fever_title">Fever &amp; Malaria Screening</string>
+    <string name="proto_fever_sub">RDT testing, danger signs &amp; paracetamol guidance</string>
+    <string name="proto_fever_body">Field approach for acute febrile illness:\n• Record axillary temperature and duration of fever\n• Perform bivalent RDT / blood slide as per ASHA malaria kit availability\n• Check for rash, stiff neck, persistent vomiting, or breathing difficulty\n• Encourage tepid sponging and oral hydration\n\nEscalate urgently for: altered sensorium, convulsions, persistent vomiting, petechial rash, or fever &gt; 3 days without improvement.</string>
+
+    <string name="proto_emerg_title">Emergency Obstetric &amp; Neonatal Triage</string>
+    <string name="proto_emerg_sub">108/102 ambulance coordination &amp; stabilisation</string>
+    <string name="proto_emerg_body">Stabilisation steps while awaiting 108/102 transport:\n• Keep mother in left-lateral position if pregnant/postpartum\n• Maintain airway and keep patient warm\n• Do not give oral fluids if drowsy, convulsing, or unconscious\n• Carry MCP card, haemoglobin/BP record, and ASHA referral slip\n• Notify receiving PHC/CHC Staff Nurse or Medical Officer ahead of arrival.</string>
+
+    <!-- Emergency Referral Sheet -->
+    <string name="referral_sheet_title">Emergency Referral Shortcut</string>
+    <string name="referral_call_108">Call 108 Ambulance</string>
+    <string name="referral_call_102">Call 102 Maternal Transport</string>
+    <string name="referral_checklist_title">Pre-Transport Checklist</string>
+    <string name="referral_checklist_items">• Carry MCP Card &amp; recent BP/Hb record\n• Keep patient warm; left-lateral position for pregnant women\n• Inform Rampur PHC duty nurse before departure</string>
+    <string name="referral_log_title">Log Local Referral Record</string>
+    <string name="referral_patient_hint">Patient name</string>
+    <string name="referral_reason_hint">Primary red-flag reason</string>
+    <string name="referral_facility_default">Rampur PHC / District CHC</string>
+    <string name="referral_save_btn">Save Referral Locally</string>
+    <string name="referral_saved_toast">Emergency referral logged locally</string>
+
+    <!-- Offline Sheet -->
+    <string name="offline_sheet_title">Offline Storage &amp; Sync</string>
+    <string name="offline_sheet_body">HC-05 operates 100% offline using local Room SQLite storage. All household records, visits, and referrals stay safely on this device in low-connectivity zones.</string>
+    <string name="offline_sheet_records">Local records: %1$d households · %2$d visits</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+
+    <!-- Accurate Connectivity & Theme -->
+    <string name="conn_offline">Offline · Local DB</string>
+    <string name="conn_limited">Limited Signal · Local DB</string>
+    <string name="conn_online_local">Connected · Local-First</string>
+    <string name="theme_section_title">Appearance</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light ivory</string>
+    <string name="theme_dark">Dark forest</string>
+
+    <!-- Protocol Search & Categories -->
+    <string name="protocols_search_hint">Search protocols, codes, or topics</string>
+    <string name="proto_cat_all">All</string>
+    <string name="proto_cat_maternal">Maternal (ANC)</string>
+    <string name="proto_cat_child">Newborn &amp; Child</string>
+    <string name="proto_cat_fever">Fever &amp; Triage</string>
+    <string name="protocols_empty_title">No matching protocols</string>
+    <string name="protocols_empty_desc">Clear the search term or choose another clinical category.</string>
+
+    <!-- Assistant Citation Slot & Empty States -->
+    <string name="assistant_citation_slot_title">Protocol Citation Slot</string>
+    <string name="assistant_citation_slot_desc">Reserved for verified local document citations once an offline retrieval index is attached. No citations are generated in this build.</string>
+    <string name="assistant_empty_title">Offline Clinical Workspace</string>
+    <string name="assistant_empty_desc">Select a protocol topic below or record a field query. Verified NHM reference sheets open directly without network access.</string>
+    <string name="empty_households_title">No matching households</string>
+    <string name="empty_households_desc">Adjust your search query or risk filter, or register a new synthetic household.</string>
+    <string name="loading_records">Loading local records…</string>
+    <string name="section_prioritised_visits">Prioritised Household Visits</string>
+    <string name="validation_required_field">Please complete the required fields before saving.</string>
+
+    <!-- Household & Member Profiles -->
+    <string name="action_edit">Edit</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Remove</string>
+    <string name="household_edit_title">Edit Household</string>
+    <string name="member_add_title">Add Family Member</string>
+    <string name="member_edit_title">Patient Profile &amp; History</string>
+    <string name="label_age_years">Age (Years)</string>
+    <string name="label_age_months">Age (Months, 0–11)</string>
+    <string name="label_relationship">Relationship to Head</string>
+    <string name="label_clinical_tag">Clinical Tag</string>
+    <string name="label_next_due">Next Due Milestone</string>
+    <string name="label_blood_group">Blood Group</string>
+    <string name="label_chronic_conditions">Chronic Conditions</string>
+    <string name="label_allergies">Known Allergies</string>
+    <string name="label_maternal_history">Maternal / Gestational History</string>
+    <string name="label_immunisation_history">Immunisation History</string>
+    <string name="label_last_vitals">Last Recorded Vitals</string>
+    <string name="member_tap_hint">Tap any member to view or update medical history</string>
+
+    <!-- Care Tracking & Chronic Care -->
+    <string name="section_care_tracking">Care Tracking</string>
+    <string name="action_add_care_milestone">Add Milestone</string>
+    <string name="care_cat_anc">ANC</string>
+    <string name="care_cat_immunisation">Immunisation</string>
+    <string name="care_cat_chronic">Chronic Disease</string>
+    <string name="care_mark_done">Mark Done</string>
+    <string name="care_completed_label">Completed</string>
+
+    <!-- Document Import -->
+    <string name="action_import_document">Import Doc</string>
+    <string name="proto_imported_badge">Imported</string>
+    <string name="proto_import_success">Offline document imported to Protocol Library</string>
+    <string name="proto_import_error">Could not read selected file. Choose a plain text (.txt / .md) document.</string>
+
+    <!-- Persistent SMS Queue -->
+    <string name="sms_queue_title">Persistent SMS Referral Queue</string>
+    <string name="sms_queue_empty">No pending emergency referral SMS messages queued.</string>
+    <string name="sms_status_queued">Queued Offline</string>
+    <string name="sms_status_opened">Opened in SMS App</string>
+    <string name="sms_status_sent">Sent</string>
+    <string name="sms_send_btn">Send via SMS App</string>
+    <string name="sms_mark_sent_btn">Mark Sent</string>
+    <string name="sms_recipient_hint">PHC / Dispatch Number</string>
+
+    <!-- Worker Profile Edit -->
+    <string name="worker_edit_title">Edit Worker Profile</string>
+    <string name="label_worker_name">Full Name</string>
+    <string name="label_worker_code">Worker ID</string>
+    <string name="label_worker_phone">Phone Number</string>
+    <string name="label_worker_ward">Ward / Beat</string>
+    <string name="label_worker_village">Assigned Village / Sector</string>
+    <string name="label_worker_subcentre">Sub-Centre</string>
+    <string name="label_worker_phc">PHC Facility</string>
+
+    <!-- AI Readiness Structured Response Labels -->
+    <string name="ai_status_safety_off">Safety Engine: Not Connected</string>
+    <string name="ai_status_model_off">Local Model: Not Connected</string>
+    <string name="ai_emergency_header">Emergency Escalation</string>
+    <string name="ai_clarification_header">Clarification Needed</string>
+    <string name="ai_refusal_header">Out-of-Scope Query</string>
+</resources>

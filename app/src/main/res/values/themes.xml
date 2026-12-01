@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Hc05Companion" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hc_warm_bg</item>
+    </style>
+
+    <color name="hc_warm_bg">#F7F6F2</color>
+</resources>

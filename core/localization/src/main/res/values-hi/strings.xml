@@ -1,0 +1,287 @@
+<resources>
+    <string name="app_name">HC-05 साथी</string>
+    <string name="app_subtitle">कम नेटवर्क क्षेत्रों के लिए स्वास्थ्य कार्यकर्ता सहयोगी</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">होम</string>
+    <string name="nav_visits">विज़िट</string>
+    <string name="nav_assistant">सहायक</string>
+    <string name="nav_households">परिवार</string>
+    <string name="nav_profile">प्रोफ़ाइल</string>
+
+    <!-- Greetings & Home -->
+    <string name="greeting_morning">सुप्रभात, %1$s</string>
+    <string name="greeting_afternoon">नमस्कार, %1$s</string>
+    <string name="greeting_evening">शुभ संध्या, %1$s</string>
+    <string name="worker_role_badge">%1$s · %2$s</string>
+    <string name="offline_status_compact">ऑफ़लाइन तैयार · लोकल DB</string>
+    <string name="offline_status_pending">%1$d स्थानीय लंबित</string>
+    <string name="today_summary_title">आज के गृह भ्रमण</string>
+    <string name="daily_progress_label">%2$d में से %1$d पूर्ण</string>
+    <string name="daily_progress_percent">%1$d%% पूर्ण</string>
+    <string name="metric_completed">पूर्ण</string>
+    <string name="metric_remaining">शेष</string>
+    <string name="metric_urgent">अत्यावश्यक</string>
+    <string name="synthetic_data_notice">ऑफ़लाइन विकास व प्रशिक्षण के लिए सिंथेटिक (नमूना) डेटा</string>
+
+    <!-- Sections -->
+    <string name="section_urgent_followup">अत्यावश्यक फॉलो-अप</string>
+    <string name="section_upcoming_appointments">आगामी टीकाकरण एवं ANC जांच</string>
+    <string name="section_recent_activity">हालिया परिवार गतिविधि</string>
+    <string name="action_view_all">सभी देखें</string>
+    <string name="action_open">खोलें</string>
+    <string name="action_record_visit">दर्ज करें</string>
+    <string name="action_mark_complete">पूर्ण</string>
+    <string name="action_protocols">प्रोटोकॉल लाइब्रेरी</string>
+
+    <!-- Assistant & Emergency Banners -->
+    <string name="assistant_banner_title">फ़ील्ड स्वास्थ्य सहायक</string>
+    <string name="assistant_banner_subtitle">भविष्य के ऑफ़लाइन AI एवं प्रोटोकॉल संदर्भ के लिए तैयार इंटरफ़ेस</string>
+    <string name="assistant_banner_cta">सहायक खोलें</string>
+    <string name="emergency_referral_title">आपातकालीन रेफ़रल</string>
+    <string name="emergency_referral_subtitle">108 / 102 एम्बुलेंस व PHC लॉग</string>
+    <string name="protocol_quick_title">प्रोटोकॉल लाइब्रेरी</string>
+    <string name="protocol_quick_subtitle">ऑफ़लाइन ANC, HBNC व IMNCI गाइड</string>
+
+    <!-- Visits Screen -->
+    <string name="visits_title">विज़िट अनुसूची</string>
+    <string name="visits_subtitle">ग्राम परिवार भ्रमण और फॉलो-अप</string>
+    <string name="visits_search_hint">सदस्य, परिवार ID या कारण खोजें</string>
+    <string name="filter_all">सभी</string>
+    <string name="filter_due_today">लंबित</string>
+    <string name="filter_urgent">अत्यावश्यक</string>
+    <string name="filter_completed">पूर्ण</string>
+    <string name="action_add_visit">नई विज़िट</string>
+    <string name="visit_status_pending">लंबित</string>
+    <string name="visit_status_completed">पूर्ण</string>
+    <string name="visit_status_referred">रेफ़र किया गया</string>
+    <string name="visit_status_rescheduled">पुनर्निर्धारित</string>
+    <string name="visit_type_anc">ANC जांच</string>
+    <string name="visit_type_hbnc">HBNC नवजात जांच</string>
+    <string name="visit_type_immunisation">टीकाकरण</string>
+    <string name="visit_type_followup">सामान्य फॉलो-अप</string>
+    <string name="visit_type_nutrition">पोषण जांच</string>
+    <string name="visit_type_postnatal">प्रसवोत्तर देखभाल</string>
+    <string name="empty_visits_title">कोई विज़िट नहीं मिली</string>
+    <string name="empty_visits_desc">दूसरा फ़िल्टर चुनें या नई विज़िट जोड़ें।</string>
+
+    <!-- Record Visit Modal -->
+    <string name="record_visit_sheet_title">गृह भ्रमण दर्ज करें</string>
+    <string name="label_bp_optional">रक्तचाप BP (mmHg, वैकल्पिक)</string>
+    <string name="label_temp_optional">तापमान (°C, वैकल्पिक)</string>
+    <string name="label_field_notes">फ़ील्ड अवलोकन एवं नोट्स</string>
+    <string name="label_outcome">विज़िट परिणाम</string>
+    <string name="action_save_visit">विज़िट सहेजें</string>
+    <string name="action_cancel">रद्द करें</string>
+
+    <!-- New Visit Sheet -->
+    <string name="new_visit_sheet_title">नई गृह विज़िट निर्धारित करें</string>
+    <string name="label_select_household">परिवार चुनें</string>
+    <string name="label_member_name">लाभार्थी का नाम</string>
+    <string name="label_visit_type">विज़िट श्रेणी</string>
+    <string name="label_priority">प्राथमिकता</string>
+    <string name="label_reason">विज़िट का कारण</string>
+
+    <!-- Assistant Screen -->
+    <string name="assistant_title">फ़ील्ड सहायक</string>
+    <string name="assistant_subtitle">ऑफ़लाइन-तैयार इंटरफ़ेस</string>
+    <string name="assistant_engine_status">ऑफ़लाइन AI इंजन: लोड नहीं है</string>
+    <string name="assistant_engine_desc">इस संस्करण में कोई LLM या क्लाउड API सक्रिय नहीं है। प्रश्न स्थानीय रूप से सहेजे जाते हैं और प्रमाणित प्रोटोकॉल से जोड़े जाते हैं।</string>
+    <string name="assistant_open_protocols_btn">प्रोटोकॉल लाइब्रेरी देखें</string>
+    <string name="assistant_input_hint">प्रश्न या प्रोटोकॉल विषय लिखें…</string>
+    <string name="assistant_send">भेजें</string>
+    <string name="assistant_clear">साफ़ करें</string>
+    <string name="assistant_quick_topics">त्वरित प्रोटोकॉल विषय</string>
+    <string name="assistant_topic_anc">ANC खतरे के लक्षण चेकलिस्ट</string>
+    <string name="assistant_topic_hbnc">HBNC दिन 3 नवजात जांच</string>
+    <string name="assistant_topic_imm">शिशु टीकाकरण अनुसूची</string>
+    <string name="assistant_topic_ors">दस्त में ORS व ज़िंक मार्गदर्शन</string>
+    <string name="assistant_placeholder_reply">इस बिल्ड में स्थानीय AI मॉडल जुड़ा नहीं है, इसलिए कोई स्वचालित चिकित्सीय सलाह नहीं दी जा रही है। ऑफ़लाइन संदर्भ के लिए नीचे प्रोटोकॉल लाइब्रेरी में \"%1$s\" देखें।</string>
+    <string name="assistant_placeholder_reply_general">इस बिल्ड में स्थानीय AI मॉडल जुड़ा नहीं है, इसलिए कोई स्वचालित चिकित्सीय सलाह नहीं दी जा रही है। कृपया प्रमाणित प्रोटोकॉल लाइब्रेरी देखें या गंभीर मामलों को PHC चिकित्सा अधिकारी को रेफ़र करें।</string>
+    <string name="assistant_open_matched_protocol">%1$s खोलें</string>
+    <string name="assistant_voice_prepared">वॉइस इनपुट भविष्य के ऑफ़लाइन स्पीच मॉड्यूल के लिए सुरक्षित है</string>
+
+    <!-- Households Screen -->
+    <string name="households_title">परिवार</string>
+    <string name="households_subtitle">%1$d नमूना रिकॉर्ड ऑफ़लाइन सहेजे गए</string>
+    <string name="households_search_hint">मुखिया का नाम, ID या वार्ड खोजें</string>
+    <string name="filter_high_risk">उच्च जोखिम</string>
+    <string name="filter_anc">ANC</string>
+    <string name="filter_infant">5 वर्ष से कम</string>
+    <string name="action_add_household">परिवार जोड़ें</string>
+    <string name="risk_high">उच्च जोखिम</string>
+    <string name="risk_moderate">मध्यम</string>
+    <string name="risk_low">सामान्य</string>
+    <string name="members_count">%1$d सदस्य</string>
+    <string name="household_detail_members">पंजीकृत परिवार सदस्य</string>
+    <string name="household_detail_visits">हालिया एवं आगामी विज़िट</string>
+    <string name="household_detail_notes">परिवार फ़ील्ड नोट्स</string>
+    <string name="household_new_sheet_title">नमूना परिवार पंजीकृत करें</string>
+    <string name="label_head_name">परिवार के मुखिया का नाम</string>
+    <string name="label_hamlet_ward">वार्ड / मोहल्ला</string>
+    <string name="label_landmark">पहचान चिन्ह (Landmark)</string>
+    <string name="label_risk_level">जोखिम श्रेणी</string>
+    <string name="action_save_household">परिवार सहेजें</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">कार्यकर्ता प्रोफ़ाइल</string>
+    <string name="profile_id_label">कार्यकर्ता ID</string>
+    <string name="profile_phc_label">PHC केंद्र</string>
+    <string name="profile_subcentre_label">उप-केंद्र</string>
+    <string name="profile_village_label">कार्य क्षेत्र</string>
+    <string name="profile_section_tools">क्लिनिकल व ऐप टूल</string>
+    <string name="profile_protocol_library">क्लिनिकल प्रोटोकॉल लाइब्रेरी</string>
+    <string name="profile_protocol_desc">ऑफ़लाइन NHM संदर्भ चेकलिस्ट एवं रेफ़रल मानदंड</string>
+    <string name="profile_language_settings">भाषा सेटिंग्स</string>
+    <string name="profile_language_desc">चयनित: %1$s</string>
+    <string name="profile_storage_title">ऑफ़लाइन डेटाबेस स्थिति</string>
+    <string name="profile_storage_desc">%1$d परिवार · %2$d विज़िट स्थानीय Room SQLite में सुरक्षित</string>
+    <string name="profile_reset_demo">नमूना डेटा रीसेट करें</string>
+    <string name="profile_reset_done">नमूना डेटा पुनर्स्थापित हो गया</string>
+
+    <!-- Language Settings -->
+    <string name="language_title">भाषा सेटिंग्स</string>
+    <string name="language_subtitle">अपनी पसंदीदा भाषा चुनें। बदलाव तुरंत ऑफ़लाइन लागू होते हैं।</string>
+    <string name="language_active_badge">चयनित</string>
+    <string name="language_extensible_note">मॉड्यूलर संसाधन संरचना अन्य भारतीय भाषाओं को आसानी से जोड़ने में सक्षम है।</string>
+
+    <!-- Protocol Library -->
+    <string name="protocols_title">प्रोटोकॉल लाइब्रेरी</string>
+    <string name="protocols_subtitle">प्रमाणित ऑफ़लाइन फ़ील्ड चेकलिस्ट (स्थिर संदर्भ)</string>
+    <string name="protocols_tap_expand">चरण व खतरे के लक्षण देखने के लिए टैप करें</string>
+
+    <string name="proto_anc_title">प्रसवपूर्व देखभाल (ANC) खतरे के लक्षण</string>
+    <string name="proto_anc_sub">मातृ जांच एवं त्वरित PHC रेफ़रल संकेत</string>
+    <string name="proto_anc_body">प्रत्येक ANC जांच पर रक्तचाप, हीमोग्लोबिन, सूजन व भ्रूण की हलचल की जांच करें।\n\nतत्काल PHC रेफ़रल संकेत:\n• गर्भावस्था में किसी भी समय रक्तस्राव\n• तेज सिरदर्द, धुंधला दिखना या BP ≥ 140/90 mmHg\n• दौरे या बेहोशी\n• ठंड के साथ तेज बुखार\n• भ्रूण की हलचल कम होना या बंद होना\n• गंभीर एनीमिया के साथ सांस फूलना</string>
+
+    <string name="proto_hbnc_title">घर पर नवजात देखभाल (HBNC)</string>
+    <string name="proto_hbnc_sub">दिन 1, 3, 7, 14, 21, 28 और 42 की जांच सूची</string>
+    <string name="proto_hbnc_body">प्रत्येक नवजात भ्रमण में आवश्यक जांच:\n• स्तनपान और आवृत्ति जांचें (24 घंटे में 8+ बार)\n• तापमान (सामान्य 36.5°C – 37.5°C); शिशु को गर्म रखें\n• नाभि को सूखा व साफ रखें, लालिमा या मवाद जांचें\n• 60 सेकंड सांस गिनें (≥ 60 सांस/मिनट तेज सांस है)\n\nतत्काल रेफ़रल: दूध न पीना, दौरे, पसली चलना, बुखार &gt; 37.5°C या ठंड &lt; 35.5°C।</string>
+
+    <string name="proto_imm_title">राष्ट्रीय टीकाकरण अनुसूची</string>
+    <string name="proto_imm_sub">जन्म से 16 माह तक मुख्य टीके</string>
+    <string name="proto_imm_body">प्रमुख UIP टीकाकरण चरण:\n• जन्म पर: BCG, OPV-0, हेपेटाइटिस B\n• 6 सप्ताह: OPV-1, पेंटावेलेंट-1, रोटावायरस-1, fIPV-1, PCV-1\n• 10 सप्ताह: OPV-2, पेंटावेलेंट-2, रोटावायरस-2\n• 14 सप्ताह: OPV-3, पेंटावेलेंट-3, fIPV-2, रोटावायरस-3, PCV-2\n• 9–12 माह: MR-1, JE-1, PCV-बूस्टर, विटामिन A\n• 16–24 माह: DPT बूस्टर-1, OPV बूस्टर, MR-2, JE-2</string>
+
+    <string name="proto_ors_title">बच्चों में दस्त — ORS व ज़िंक</string>
+    <string name="proto_ors_sub">घरेलू द्रव प्रबंधन व निर्जलीकरण संकेत</string>
+    <string name="proto_ors_body">प्रबंधन:\n• 1 लीटर स्वच्छ पानी में 1 ORS पैकेट घोलें (24 घंटे में उपयोग करें)\n• हर पतले दस्त के बाद ORS दें: 50–100 ml (&lt;2 वर्ष), 100–200 ml (2–10 वर्ष)\n• 14 दिन ज़िंक: 10 mg/दिन (2–6 माह), 20 mg/दिन (&gt;6 माह)\n\nतत्काल रेफ़रल: धंसी हुई आंखें, सुस्ती, पानी न पी पाना या मल में खून।</string>
+
+    <string name="proto_fever_title">बुखार व मलेरिया स्क्रीनिंग</string>
+    <string name="proto_fever_sub">RDT जांच, खतरे के लक्षण व देखभाल</string>
+    <string name="proto_fever_body">बुखार में जांच चरण:\n• तापमान और बुखार की अवधि दर्ज करें\n• ASHA किट से RDT / रक्त स्लाइड जांच करें\n• दाने, गर्दन अकड़ना, लगातार उल्टी या सांस की तकलीफ देखें\n\nतत्काल रेफ़रल: बेहोशी, दौरे, लगातार उल्टी या 3 दिन से अधिक तेज बुखार।</string>
+
+    <string name="proto_emerg_title">आपातकालीन प्रसूति व नवजात ट्रायज</string>
+    <string name="proto_emerg_sub">108/102 समन्वय व एम्बुलेंस पूर्व देखभाल</string>
+    <string name="proto_emerg_body">108/102 आने तक कदम:\n• गर्भवती महिला को बाईं करवट लिटाएं\n• श्वसन मार्ग खुला रखें व शरीर गर्म रखें\n• बेहोशी या दौरे में मुंह से कुछ न दें\n• MCP कार्ड और ASHA रेफ़रल पर्ची साथ रखें।</string>
+
+    <!-- Emergency Referral Sheet -->
+    <string name="referral_sheet_title">आपातकालीन रेफ़रल</string>
+    <string name="referral_call_108">108 एम्बुलेंस कॉल करें</string>
+    <string name="referral_call_102">102 जननी वाहन कॉल करें</string>
+    <string name="referral_checklist_title">रेफ़रल से पहले चेकलिस्ट</string>
+    <string name="referral_checklist_items">• MCP कार्ड व BP/Hb रिकॉर्ड साथ रखें\n• मरीज़ को गर्म रखें; गर्भवती को बाईं करवट लिटाएं\n• रामपुर PHC नर्स को पहले सूचित करें</string>
+    <string name="referral_log_title">स्थानीय रेफ़रल रिकॉर्ड दर्ज करें</string>
+    <string name="referral_patient_hint">मरीज़ का नाम</string>
+    <string name="referral_reason_hint">मुख्य आपातकालीन कारण</string>
+    <string name="referral_facility_default">रामपुर PHC / CHC अस्पताल</string>
+    <string name="referral_save_btn">स्थानीय रूप से सहेजें</string>
+    <string name="referral_saved_toast">आपातकालीन रेफ़रल स्थानीय रूप से सहेजा गया</string>
+
+    <!-- Offline Sheet -->
+    <string name="offline_sheet_title">ऑफ़लाइन स्टोरेज व स्थिति</string>
+    <string name="offline_sheet_body">HC-05 स्थानीय Room SQLite डेटाबेस पर 100% ऑफ़लाइन काम करता है। सभी परिवार विवरण, विज़िट और रेफ़रल इस फ़ोन पर सुरक्षित रहते हैं।</string>
+    <string name="offline_sheet_records">स्थानीय रिकॉर्ड: %1$d परिवार · %2$d विज़िट</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_back">वापस</string>
+
+    <!-- Accurate Connectivity & Theme -->
+    <string name="conn_offline">ऑफ़लाइन · लोकल DB</string>
+    <string name="conn_limited">सीमित नेटवर्क · लोकल DB</string>
+    <string name="conn_online_local">कनेक्टेड · लोकल-फ़र्स्ट</string>
+    <string name="theme_section_title">थीम एवं स्वरूप</string>
+    <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="theme_light">लाइट आइवरी</string>
+    <string name="theme_dark">डार्क फ़ॉरेस्ट</string>
+
+    <!-- Protocol Search & Categories -->
+    <string name="protocols_search_hint">प्रोटोकॉल, कोड या लक्षण खोजें</string>
+    <string name="proto_cat_all">सभी</string>
+    <string name="proto_cat_maternal">मातृ देखभाल (ANC)</string>
+    <string name="proto_cat_child">नवजात व शिशु</string>
+    <string name="proto_cat_fever">बुखार व ट्रायज</string>
+    <string name="protocols_empty_title">कोई प्रोटोकॉल नहीं मिला</string>
+    <string name="protocols_empty_desc">खोज साफ़ करें या दूसरी श्रेणी चुनें।</string>
+
+    <!-- Assistant Citation Slot & Empty States -->
+    <string name="assistant_citation_slot_title">प्रोटोकॉल संदर्भ स्लॉट</string>
+    <string name="assistant_citation_slot_desc">भविष्य के ऑफ़लाइन दस्तावेज़ उद्धरणों के लिए आरक्षित। इस बिल्ड में कोई स्वचालित उद्धरण नहीं बनाया जाता।</string>
+    <string name="assistant_empty_title">ऑफ़लाइन क्लिनिकल कार्यक्षेत्र</string>
+    <string name="assistant_empty_desc">नीचे प्रोटोकॉल विषय चुनें या अपना प्रश्न दर्ज करें।</string>
+    <string name="empty_households_title">कोई परिवार नहीं मिला</string>
+    <string name="empty_households_desc">फ़िल्टर या खोज बदलें, या नया नमूना परिवार पंजीकृत करें।</string>
+    <string name="loading_records">स्थानीय रिकॉर्ड लोड हो रहे हैं…</string>
+    <string name="section_prioritised_visits">प्राथमिकता वाले गृह भ्रमण</string>
+    <string name="validation_required_field">सहेजने से पहले कृपया आवश्यक विवरण भरें।</string>
+
+    <!-- Household & Member Profiles -->
+    <string name="action_edit">संपादित करें</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_delete">हटाएं</string>
+    <string name="household_edit_title">परिवार विवरण संपादित करें</string>
+    <string name="member_add_title">परिवार सदस्य जोड़ें</string>
+    <string name="member_edit_title">मरीज़ प्रोफ़ाइल एवं चिकित्सा इतिहास</string>
+    <string name="label_age_years">आयु (वर्ष)</string>
+    <string name="label_age_months">माह (0–11)</string>
+    <string name="label_relationship">मुखिया से संबंध</string>
+    <string name="label_clinical_tag">क्लिनिकल टैग</string>
+    <string name="label_next_due">अगली जांच / टीका</string>
+    <string name="label_blood_group">रक्त समूह (Blood Group)</string>
+    <string name="label_chronic_conditions">दीर्घकालिक रोग</string>
+    <string name="label_allergies">एलर्जी</string>
+    <string name="label_maternal_history">मातृ / गर्भावस्था इतिहास</string>
+    <string name="label_immunisation_history">टीकाकरण इतिहास</string>
+    <string name="label_last_vitals">पिछले वाइटल्स (BP/Temp)</string>
+    <string name="member_tap_hint">चिकित्सा इतिहास देखने या बदलने के लिए सदस्य पर टैप करें</string>
+
+    <!-- Care Tracking & Chronic Care -->
+    <string name="section_care_tracking">केयर ट्रैकिंग</string>
+    <string name="action_add_care_milestone">फ़ॉलो-अप जोड़ें</string>
+    <string name="care_cat_anc">ANC</string>
+    <string name="care_cat_immunisation">टीकाकरण</string>
+    <string name="care_cat_chronic">दीर्घकालिक रोग</string>
+    <string name="care_mark_done">पूर्ण करें</string>
+    <string name="care_completed_label">पूर्ण</string>
+
+    <!-- Document Import -->
+    <string name="action_import_document">दस्तावेज़ आयात करें</string>
+    <string name="proto_imported_badge">आयातित</string>
+    <string name="proto_import_success">ऑफ़लाइन दस्तावेज़ प्रोटोकॉल लाइब्रेरी में सहेजा गया</string>
+    <string name="proto_import_error">फ़ाइल पढ़ी नहीं जा सकी। कृपया .txt या .md फ़ाइल चुनें।</string>
+
+    <!-- Persistent SMS Queue -->
+    <string name="sms_queue_title">ऑफ़लाइन SMS रेफ़रल कतार</string>
+    <string name="sms_queue_empty">कोई लंबित आपातकालीन SMS कतार में नहीं है।</string>
+    <string name="sms_status_queued">ऑफ़लाइन कतारबद्ध</string>
+    <string name="sms_status_opened">SMS ऐप में खोला गया</string>
+    <string name="sms_status_sent">भेजा गया</string>
+    <string name="sms_send_btn">SMS ऐप से भेजें</string>
+    <string name="sms_mark_sent_btn">भेजा चिह्नित करें</string>
+    <string name="sms_recipient_hint">PHC / डिस्पैच नंबर</string>
+
+    <!-- Worker Profile Edit -->
+    <string name="worker_edit_title">कार्यकर्ता प्रोफ़ाइल संपादित करें</string>
+    <string name="label_worker_name">पूरा नाम</string>
+    <string name="label_worker_code">कार्यकर्ता ID</string>
+    <string name="label_worker_phone">फ़ोन नंबर</string>
+    <string name="label_worker_ward">वार्ड</string>
+    <string name="label_worker_village">गांव / सेक्टर</string>
+    <string name="label_worker_subcentre">उप-केंद्र</string>
+    <string name="label_worker_phc">PHC केंद्र</string>
+
+    <!-- AI Readiness Structured Response Labels -->
+    <string name="ai_status_safety_off">सेफ़्टी इंजन: जुड़ा नहीं है</string>
+    <string name="ai_status_model_off">लोकल मॉडल: जुड़ा नहीं है</string>
+    <string name="ai_emergency_header">आपातकालीन रेफ़रल चेतावनी</string>
+    <string name="ai_clarification_header">अतिरिक्त स्पष्टीकरण आवश्यक</string>
+    <string name="ai_refusal_header">दायरे से बाहर का प्रश्न</string>
+</resources>
