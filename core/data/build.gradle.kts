@@ -19,7 +19,10 @@ android {
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:database"))
+    implementation(project(":core:ai-contract"))
+    implementation(project(":core:ai-runtime"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.room.runtime)
     implementation(libs.kotlinx.coroutines.core)
 }

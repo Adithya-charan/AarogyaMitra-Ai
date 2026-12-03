@@ -255,6 +255,50 @@ data class ImportedProtocol(
     val importedAtEpochMillis: Long
 )
 
+data class PersistedProtocolChunk(
+    val chunkId: String,
+    val protocolId: String,
+    val protocolCode: String,
+    val documentTitle: String,
+    val sectionId: String,
+    val sectionTitle: String,
+    val pageReference: String?,
+    val excerpt: String,
+    val sourceLabel: String,
+    val chunkOrder: Int,
+    val normalizedTokens: List<String>,
+    val int8Scale: Float = 0f,
+    val int8Vector: ByteArray? = null,
+    val isVerifiedOfficial: Boolean = false
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is PersistedProtocolChunk) return false
+        return chunkId == other.chunkId &&
+            protocolId == other.protocolId &&
+            protocolCode == other.protocolCode &&
+            documentTitle == other.documentTitle &&
+            sectionId == other.sectionId &&
+            sectionTitle == other.sectionTitle &&
+            pageReference == other.pageReference &&
+            excerpt == other.excerpt &&
+            sourceLabel == other.sourceLabel &&
+            chunkOrder == other.chunkOrder &&
+            normalizedTokens == other.normalizedTokens &&
+            int8Scale == other.int8Scale &&
+            (int8Vector contentEquals other.int8Vector) &&
+            isVerifiedOfficial == other.isVerifiedOfficial
+    }
+
+    override fun hashCode(): Int {
+        var result = chunkId.hashCode()
+        result = 31 * result + protocolId.hashCode()
+        result = 31 * result + chunkOrder
+        result = 31 * result + (int8Vector?.contentHashCode() ?: 0)
+        return result
+    }
+}
+
 enum class ProtocolCategory {
     ALL,
     MATERNAL,

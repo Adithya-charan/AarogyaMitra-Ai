@@ -15,6 +15,7 @@ import com.hc05.companion.core.database.entity.HouseholdEntity
 import com.hc05.companion.core.database.entity.HouseholdMemberEntity
 import com.hc05.companion.core.database.entity.ImportedProtocolEntity
 import com.hc05.companion.core.database.entity.PendingSmsEntity
+import com.hc05.companion.core.database.entity.ProtocolChunkEntity
 import com.hc05.companion.core.database.entity.VisitTaskEntity
 import com.hc05.companion.core.database.entity.WorkerProfileEntity
 import com.hc05.companion.core.model.SmsDispatchStatus
@@ -173,6 +174,9 @@ interface ImportedProtocolDao {
     @Query("SELECT * FROM imported_protocols ORDER BY importedAtEpochMillis DESC")
     fun observeImportedProtocols(): Flow<List<ImportedProtocolEntity>>
 
+    @Query("SELECT * FROM imported_protocols ORDER BY importedAtEpochMillis DESC")
+    suspend fun getAllImportedProtocols(): List<ImportedProtocolEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertProtocol(protocol: ImportedProtocolEntity)
 
@@ -181,4 +185,36 @@ interface ImportedProtocolDao {
 
     @Query("DELETE FROM imported_protocols")
     suspend fun clearImportedProtocols()
+}
+
+@Dao
+interface ProtocolChunkDao {
+    @Query("SELECT * FROM protocol_chunks ORDER BY protocolId ASC, chunkOrder ASC")
+    fun observeAllChunks(): Flow<List<ProtocolChunkEntity>>
+
+    @Query("SELECT * FROM protocol_chunks ORDER BY protocolId ASC, chunkOrder ASC")
+    suspend fun getAllChunks(): List<ProtocolChunkEntity>
+
+    @Query("SELECT * FROM protocol_chunks WHERE protocolId = :protocolId ORDER BY chunkOrder ASC")
+    suspend fun getChunksForProtocol(protocolId: String): List<ProtocolChunkEntity>
+
+    @Query("SELECT COUNT(*) FROM protocol_chunks")
+    suspend fun countChunks(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertChunks(chunks: List<ProtocolChunkEntity>)
+
+    @Query("DELETE FROM protocol_chunks WHERE protocolId = :protocolId")
+    suspend fun deleteChunksForProtocol(protocolId: String)
+
+    @Query("DELETE FROM protocol_chunks")
+    suspend fun clearAllChunks()
+
+    @Transaction
+    suspend fun replaceChunksForProtocol(protocolId: String, chunks: List<ProtocolChunkEntity>) {
+        deleteChunksForProtocol(protocolId)
+        if (chunks.isNotEmpty()) {
+            insertChunks(chunks)
+        }
+    }
 }

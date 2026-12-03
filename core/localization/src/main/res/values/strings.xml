@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">HC-05 Companion</string>
     <string name="app_subtitle">Frontline Health-Worker Companion</string>
+    <string name="splash_tagline">Care, beyond connectivity.</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -14,39 +15,40 @@
     <string name="greeting_afternoon">Good afternoon, %1$s</string>
     <string name="greeting_evening">Good evening, %1$s</string>
     <string name="worker_role_badge">%1$s · %2$s</string>
-    <string name="offline_status_compact">Offline Ready · Local DB</string>
-    <string name="offline_status_pending">%1$d Local Pending</string>
-    <string name="today_summary_title">Today\'s Household Visits</string>
-    <string name="daily_progress_label">%1$d of %2$d completed</string>
-    <string name="daily_progress_percent">%1$d%% complete</string>
-    <string name="metric_completed">Completed</string>
-    <string name="metric_remaining">Remaining</string>
-    <string name="metric_urgent">Urgent</string>
-    <string name="synthetic_data_notice">Synthetic field dataset for offline training &amp; development</string>
+    <string name="offline_status_compact">Offline</string>
+    <string name="offline_status_pending">%1$d Pending</string>
+    <string name="today_summary_title">Today\'s visits</string>
+    <string name="daily_progress_label">%1$d of %2$d done</string>
+    <string name="daily_progress_percent">%1$d%%</string>
+    <string name="metric_completed">Today\'s visits</string>
+    <string name="metric_remaining">Pending visits</string>
+    <string name="metric_urgent">Urgent cases</string>
+    <string name="synthetic_data_notice">Sample training data</string>
 
     <!-- Sections -->
-    <string name="section_urgent_followup">Urgent Follow-Ups</string>
-    <string name="section_upcoming_appointments">Upcoming Immunisation &amp; ANC</string>
-    <string name="section_recent_activity">Recent Household Activity</string>
-    <string name="action_view_all">View all</string>
+    <string name="section_urgent_followup">Urgent cases</string>
+    <string name="section_upcoming_appointments">Reminders</string>
+    <string name="section_recent_activity">Recent</string>
+    <string name="action_view_all">See all</string>
     <string name="action_open">Open</string>
-    <string name="action_record_visit">Record Visit</string>
-    <string name="action_mark_complete">Complete</string>
-    <string name="action_protocols">Protocol Library</string>
+    <string name="action_record_visit">Update</string>
+    <string name="action_mark_complete">Done</string>
+    <string name="action_protocols">Protocols</string>
 
     <!-- Assistant & Emergency Banners -->
-    <string name="assistant_banner_title">Field Health Assistant</string>
-    <string name="assistant_banner_subtitle">Prepared offline workspace for clinical query support &amp; protocol lookup</string>
-    <string name="assistant_banner_cta">Open Assistant</string>
+    <string name="assistant_banner_title">Ask Assistant</string>
+    <string name="assistant_banner_subtitle">Health questions &amp; guides</string>
+    <string name="assistant_banner_cta">Open</string>
     <string name="emergency_referral_title">Emergency Referral</string>
-    <string name="emergency_referral_subtitle">108 / 102 ambulance &amp; PHC triage log</string>
-    <string name="protocol_quick_title">Protocol Library</string>
-    <string name="protocol_quick_subtitle">Offline ANC, HBNC &amp; IMNCI guides</string>
+    <string name="emergency_referral_subtitle">Call 108 / 102 or log referral</string>
+    <string name="protocol_quick_title">Protocols</string>
+    <string name="protocol_quick_subtitle">Offline care guides</string>
+    <string name="home_find_household">Find Household</string>
 
     <!-- Visits Screen -->
-    <string name="visits_title">Visit Schedule</string>
-    <string name="visits_subtitle">Village household rounds and follow-ups</string>
-    <string name="visits_search_hint">Search member, household ID, or reason</string>
+    <string name="visits_title">Visits</string>
+    <string name="visits_subtitle">Daily schedule</string>
+    <string name="visits_search_hint">Search name or house</string>
     <string name="filter_all">All</string>
     <string name="filter_due_today">Pending</string>
     <string name="filter_urgent">Urgent</string>
@@ -83,32 +85,32 @@
     <string name="label_reason">Visit Reason</string>
 
     <!-- Assistant Screen -->
-    <string name="assistant_title">Field Assistant</string>
-    <string name="assistant_subtitle">Offline-prepared interface</string>
-    <string name="assistant_engine_status">Offline AI Engine: Not Loaded</string>
-    <string name="assistant_engine_desc">No external API or on-device LLM is active in this release. Prompts are logged locally and paired with verified reference protocols.</string>
-    <string name="assistant_open_protocols_btn">Browse Protocol Library</string>
-    <string name="assistant_input_hint">Type a field question or protocol topic…</string>
+    <string name="assistant_title">Health Assistant</string>
+    <string name="assistant_subtitle">Unavailable · AI not connected</string>
+    <string name="assistant_engine_status">Assistant Unavailable</string>
+    <string name="assistant_engine_desc">AI is not connected yet. Open Protocols for verified offline guides.</string>
+    <string name="assistant_open_protocols_btn">Open Protocols</string>
+    <string name="assistant_input_hint">Message…</string>
     <string name="assistant_send">Send</string>
     <string name="assistant_clear">Clear</string>
-    <string name="assistant_quick_topics">Quick Protocol Topics</string>
-    <string name="assistant_topic_anc">ANC danger signs checklist</string>
-    <string name="assistant_topic_hbnc">HBNC Day 3 newborn checks</string>
-    <string name="assistant_topic_imm">Infant immunisation schedule</string>
-    <string name="assistant_topic_ors">Childhood diarrhoea ORS &amp; zinc</string>
-    <string name="assistant_placeholder_reply">Local AI inference is not connected in this build, so no automated medical advice is generated. Open the verified \"%1$s\" guide in the Protocol Library below for offline clinical reference.</string>
-    <string name="assistant_placeholder_reply_general">Local AI inference is not connected in this build, so no automated medical advice is generated. Please consult the verified offline Protocol Library or escalate urgent cases to the PHC Medical Officer.</string>
+    <string name="assistant_quick_topics">Quick topics</string>
+    <string name="assistant_topic_anc">ANC danger signs</string>
+    <string name="assistant_topic_hbnc">Newborn Day 3 check</string>
+    <string name="assistant_topic_imm">Vaccine schedule</string>
+    <string name="assistant_topic_ors">ORS &amp; zinc</string>
+    <string name="assistant_placeholder_reply">Assistant is unavailable until AI integration is completed. Open \"%1$s\" in Protocols below.</string>
+    <string name="assistant_placeholder_reply_general">Assistant is unavailable until AI integration is completed. Please check Protocols or contact your PHC doctor.</string>
     <string name="assistant_open_matched_protocol">Open %1$s</string>
-    <string name="assistant_voice_prepared">Voice input reserved for future offline speech module</string>
+    <string name="assistant_voice_prepared">Voice input will work once speech module is added</string>
 
     <!-- Households Screen -->
     <string name="households_title">Households</string>
-    <string name="households_subtitle">%1$d synthetic records stored offline</string>
-    <string name="households_search_hint">Search head name, ID, or ward</string>
-    <string name="filter_high_risk">High Risk</string>
-    <string name="filter_anc">ANC</string>
-    <string name="filter_infant">Under-5</string>
-    <string name="action_add_household">Add Household</string>
+    <string name="households_subtitle">%1$d sample families</string>
+    <string name="households_search_hint">Search family or house ID</string>
+    <string name="filter_high_risk">Urgent</string>
+    <string name="filter_anc">Mother</string>
+    <string name="filter_infant">Child</string>
+    <string name="action_add_household">Add</string>
     <string name="risk_high">High Risk</string>
     <string name="risk_moderate">Moderate</string>
     <string name="risk_low">Standard</string>
@@ -195,20 +197,20 @@
     <string name="action_back">Back</string>
 
     <!-- Accurate Connectivity & Theme -->
-    <string name="conn_offline">Offline · Local DB</string>
-    <string name="conn_limited">Limited Signal · Local DB</string>
-    <string name="conn_online_local">Connected · Local-First</string>
-    <string name="theme_section_title">Appearance</string>
-    <string name="theme_system">System default</string>
-    <string name="theme_light">Light ivory</string>
-    <string name="theme_dark">Dark forest</string>
+    <string name="conn_offline">Offline</string>
+    <string name="conn_limited">Weak Signal</string>
+    <string name="conn_online_local">Online</string>
+    <string name="theme_section_title">Theme</string>
+    <string name="theme_system">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 
     <!-- Protocol Search & Categories -->
-    <string name="protocols_search_hint">Search protocols, codes, or topics</string>
+    <string name="protocols_search_hint">Search protocols</string>
     <string name="proto_cat_all">All</string>
-    <string name="proto_cat_maternal">Maternal (ANC)</string>
-    <string name="proto_cat_child">Newborn &amp; Child</string>
-    <string name="proto_cat_fever">Fever &amp; Triage</string>
+    <string name="proto_cat_maternal">Mother</string>
+    <string name="proto_cat_child">Child</string>
+    <string name="proto_cat_fever">Fever</string>
     <string name="protocols_empty_title">No matching protocols</string>
     <string name="protocols_empty_desc">Clear the search term or choose another clinical category.</string>
 
@@ -284,4 +286,64 @@
     <string name="ai_emergency_header">Emergency Escalation</string>
     <string name="ai_clarification_header">Clarification Needed</string>
     <string name="ai_refusal_header">Out-of-Scope Query</string>
+
+    <!-- Onboarding & Demo -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_get_started">Get Started</string>
+    <string name="onboarding_welcome_headline">Care, beyond connectivity.</string>
+    <string name="onboarding_welcome_body">Your trusted companion for every household visit.</string>
+    <string name="onboarding_lang_headline">Your language. Your comfort.</string>
+    <string name="onboarding_ready_headline">Ready for every visit.</string>
+    <string name="onboarding_feat_visits">Plan household visits</string>
+    <string name="onboarding_feat_protocols">Access health protocols offline</string>
+    <string name="onboarding_feat_referrals">Manage referrals</string>
+    <string name="profile_version_info">Version %1$s</string>
+    <string name="profile_demo_replay">Demo</string>
+
+    <!-- Refinement States & Confirmations -->
+    <string name="action_undo">Undo</string>
+    <string name="visit_recorded_banner">Visit saved for %1$s</string>
+    <string name="all_visits_done_title">All visits completed</string>
+    <string name="all_visits_done_desc">Today\'s scheduled visits are up to date.</string>
+    <string name="search_clear_action">Clear search</string>
+    <string name="filter_reset_action">Show all</string>
+    <string name="member_remove_confirm_title">Remove family member?</string>
+    <string name="member_remove_confirm_body">Remove %1$s from this household record?</string>
+    <string name="label_date">Date</string>
+    <string name="label_time">Time</string>
+    <string name="label_facility_location">Facility / Location</string>
+    <string name="label_protocol_title">Protocol Title</string>
+
+    <!-- Debug Ollama Assistant Runtime Strings -->
+    <string name="assistant_subtitle_dev_ready">Dev Preview · %1$s (laptop)</string>
+    <string name="assistant_subtitle_connecting">Connecting to Ollama…</string>
+    <string name="assistant_subtitle_dev_error">Ollama unreachable · Tap to configure</string>
+    <string name="assistant_dev_empty_title">Non-Clinical Dev Preview</string>
+    <string name="assistant_dev_empty_desc">Connected to %1$s via host laptop Ollama. Supports English, Telugu, Hindi &amp; mixed queries for non-clinical testing only.</string>
+    <string name="assistant_generating">Generating response…</string>
+    <string name="assistant_stop">Stop</string>
+    <string name="assistant_cancelled">Response generation stopped.</string>
+    <string name="assistant_retry">Retry</string>
+    <string name="assistant_dev_config_title">Debug Ollama Settings</string>
+    <string name="assistant_dev_config_desc">Development preview using host laptop Ollama (not standalone offline inference). Clinical advice remains disabled.</string>
+    <string name="assistant_dev_endpoint_label">Ollama Base URL</string>
+    <string name="assistant_dev_model_label">Model Identifier</string>
+    <string name="assistant_dev_enable_label">Enable Debug Ollama Provider</string>
+    <string name="assistant_dev_test_btn">Save &amp; Test</string>
+    <string name="assistant_dev_invalid_url">Use a local/private http URL (e.g. http://10.0.2.2:11434)</string>
+    <string name="assistant_log_referral">Log Referral</string>
+
+    <!-- Local Offline Model Installer Strings -->
+    <string name="assistant_subtitle_native_ready">Offline CPU · %1$s</string>
+    <string name="model_install_card_title">Offline AI Model</string>
+    <string name="model_install_not_installed">%1$s (557.3 MB) is not installed yet. Import the verified .litertlm file from device storage for offline CPU use.</string>
+    <string name="model_install_btn">Import Model (.litertlm)</string>
+    <string name="model_remove_btn">Remove</string>
+    <string name="model_phase_checking">Checking device storage…</string>
+    <string name="model_phase_copying">Copying &amp; verifying SHA-256… %1$d%%</string>
+    <string name="model_phase_verifying">Initializing LiteRT-LM CPU…</string>
+    <string name="model_installed_badge">Verified SHA-256 · %1$s</string>
+    <string name="assistant_native_empty_title">Standalone Offline AI Ready</string>
+    <string name="assistant_native_empty_desc">Running %1$s directly on Android CPU without network or laptop. Supports English, Telugu, Hindi &amp; mixed queries for non-clinical testing only.</string>
 </resources>

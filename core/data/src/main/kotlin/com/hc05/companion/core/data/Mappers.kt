@@ -8,6 +8,7 @@ import com.hc05.companion.core.database.entity.HouseholdEntity
 import com.hc05.companion.core.database.entity.HouseholdMemberEntity
 import com.hc05.companion.core.database.entity.ImportedProtocolEntity
 import com.hc05.companion.core.database.entity.PendingSmsEntity
+import com.hc05.companion.core.database.entity.ProtocolChunkEntity
 import com.hc05.companion.core.database.entity.VisitTaskEntity
 import com.hc05.companion.core.database.entity.WorkerProfileEntity
 import com.hc05.companion.core.model.ActivityLog
@@ -19,6 +20,7 @@ import com.hc05.companion.core.model.HouseholdMember
 import com.hc05.companion.core.model.HouseholdWithMembers
 import com.hc05.companion.core.model.ImportedProtocol
 import com.hc05.companion.core.model.PendingSms
+import com.hc05.companion.core.model.PersistedProtocolChunk
 import com.hc05.companion.core.model.VisitTask
 
 fun WorkerProfileEntity.toModel(): HealthWorker = HealthWorker(
@@ -144,4 +146,21 @@ fun ImportedProtocolEntity.toModel(): ImportedProtocol = ImportedProtocol(
     sourceFileName = sourceFileName,
     contentBody = contentBody,
     importedAtEpochMillis = importedAtEpochMillis
+)
+
+fun ProtocolChunkEntity.toModel(): PersistedProtocolChunk = PersistedProtocolChunk(
+    chunkId = chunkId,
+    protocolId = protocolId,
+    protocolCode = protocolCode,
+    documentTitle = documentTitle,
+    sectionId = sectionId,
+    sectionTitle = sectionTitle,
+    pageReference = pageReference,
+    excerpt = excerpt,
+    sourceLabel = sourceLabel,
+    chunkOrder = chunkOrder,
+    normalizedTokens = if (normalizedTokensCsv.isBlank()) emptyList() else normalizedTokensCsv.split(','),
+    int8Scale = int8Scale,
+    int8Vector = int8Vector,
+    isVerifiedOfficial = isVerifiedOfficial
 )

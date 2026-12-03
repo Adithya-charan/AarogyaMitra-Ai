@@ -1,9 +1,12 @@
 package com.hc05.companion.core.ai
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Deterministic safety engine contract.
@@ -20,8 +23,20 @@ interface ClinicalSafetyEngine {
 interface ProtocolRetriever {
     suspend fun retrieveRelevantChunks(
         query: AssistantQuery,
-        maxResults: Int = 4
+        maxResults: Int = 3
     ): List<RetrievedProtocolChunk>
+
+    suspend fun retrieveWithAssessment(
+        query: AssistantQuery,
+        maxResults: Int = 3
+    ): RetrievalAssessment {
+        val chunks = retrieveRelevantChunks(query, maxResults)
+        return RetrievalAssessment(
+            chunks = chunks,
+            hasSufficientEvidence = chunks.isNotEmpty(),
+            failureReason = if (chunks.isEmpty()) "No matching verified protocol sections found." else null
+        )
+    }
 }
 
 /**
@@ -32,6 +47,10 @@ interface OfflineInferenceEngine {
     val modelIdentifier: String?
 
     suspend fun generateGroundedResponse(request: InferenceRequest): InferenceResult
+
+    fun generateGroundedResponseStreaming(request: InferenceRequest): Flow<InferenceStreamEvent> = flow {
+        emit(InferenceStreamEvent.Completed(generateGroundedResponse(request)))
+    }
 }
 
 /**
@@ -42,6 +61,10 @@ interface AssistantGateway {
     val engineStatus: Flow<AssistantEngineStatus>
 
     suspend fun processQuery(query: AssistantQuery): AssistantResponse
+
+    fun processQueryStreaming(query: AssistantQuery): Flow<AssistantStreamEvent> = flow {
+        emit(AssistantStreamEvent.FinalResponse(processQuery(query)))
+    }
 }
 
 /**
@@ -54,69 +77,155 @@ interface AssistantGateway {
 class SafetyFirstAssistantPipeline(
     private val safetyEngine: ClinicalSafetyEngine,
     private val retriever: ProtocolRetriever,
-    private val inferenceEngine: OfflineInferenceEngine
+    private val inferenceEngine: OfflineInferenceEngine,
+    private val hasValidatedRetriever: Boolean = true,
+    private val defaultOutOfScopeGuidance: String = "Consult the offline Protocol Library or PHC Medical Officer.",
+    private val isNonClinicalAppQuery: (AssistantQuery) -> Boolean = { false }
 ) : AssistantGateway {
 
-    private val _status = MutableStateFlow(
-        AssistantEngineStatus(
-            safetyEngineConnected = true,
-            retrieverConnected = true,
-            modelAvailability = inferenceEngine.availability.value,
-            modelIdentifier = inferenceEngine.modelIdentifier
-        )
-    )
-    override val engineStatus: Flow<AssistantEngineStatus> = _status.asStateFlow()
-
-    override suspend fun processQuery(query: AssistantQuery): AssistantResponse {
-        // Mandatory Stage 1: Deterministic safety gate BEFORE retrieval or model inference.
-        when (val preCheck = safetyEngine.evaluatePreInference(query)) {
-            is SafetyPreCheckResult.EmergencyEscalation -> {
-                return AssistantResponse.EmergencyReferral(
-                    headline = preCheck.escalationSummary,
-                    dangerSigns = preCheck.dangerSigns,
-                    immediateInstruction = preCheck.immediateActionInstruction,
-                    suggestedProtocolId = preCheck.matchedProtocolId
-                )
-            }
-            is SafetyPreCheckResult.OutOfScope -> {
-                return AssistantResponse.OutOfScopeRefusal(
-                    reason = preCheck.reason,
-                    guidance = "Consult the offline Protocol Library or PHC Medical Officer."
-                )
-            }
-            is SafetyPreCheckResult.ClarificationNeeded -> {
-                return AssistantResponse.Clarification(
-                    question = preCheck.prompt,
-                    options = preCheck.suggestedOptions
-                )
-            }
-            SafetyPreCheckResult.SafeToProceed -> Unit
-        }
-
-        // Stage 2: Verify local inference availability honestly before generation.
-        val availability = inferenceEngine.availability.value
-        if (availability != ModelAvailability.READY) {
-            return AssistantResponse.EngineUnavailable(
-                status = AssistantEngineStatus(
-                    safetyEngineConnected = true,
-                    retrieverConnected = true,
-                    modelAvailability = availability,
-                    modelIdentifier = inferenceEngine.modelIdentifier
-                )
+    override val engineStatus: Flow<AssistantEngineStatus> =
+        inferenceEngine.availability.map { availability ->
+            AssistantEngineStatus(
+                safetyEngineConnected = true,
+                retrieverConnected = hasValidatedRetriever,
+                modelAvailability = availability,
+                modelIdentifier = inferenceEngine.modelIdentifier
             )
         }
 
-        // Stage 3: Offline RAG retrieval + grounded inference.
-        val chunks = retriever.retrieveRelevantChunks(query)
-        val result = inferenceEngine.generateGroundedResponse(
-            InferenceRequest(query = query, retrievedChunks = chunks)
-        )
-        return AssistantResponse.ProtocolAnswer(
-            answerText = result.answerText,
-            citations = result.usedCitations,
-            clinicalNotice = result.confidenceNote
-        )
+    override suspend fun processQuery(query: AssistantQuery): AssistantResponse {
+        preCheckOrNull(query)?.let { return it }
+
+        val availability = inferenceEngine.availability.value
+        if (availability != ModelAvailability.READY) {
+            return engineUnavailableResponse(availability)
+        }
+
+        return try {
+            val assessment = if (hasValidatedRetriever) {
+                retriever.retrieveWithAssessment(query)
+            } else {
+                RetrievalAssessment(chunks = emptyList(), hasSufficientEvidence = false)
+            }
+            if (hasValidatedRetriever && (!assessment.hasSufficientEvidence || assessment.chunks.isEmpty()) &&
+                !isNonClinicalAppQuery(query)
+            ) {
+                return AssistantResponse.OutOfScopeRefusal(
+                    reason = assessment.failureReason ?: "Insufficient verified protocol evidence for this clinical question.",
+                    guidance = defaultOutOfScopeGuidance
+                )
+            }
+            val result = inferenceEngine.generateGroundedResponse(
+                InferenceRequest(query = query, retrievedChunks = assessment.chunks)
+            )
+            AssistantResponse.ProtocolAnswer(
+                answerText = result.answerText,
+                citations = result.usedCitations,
+                clinicalNotice = result.confidenceNote
+            )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            engineUnavailableResponse(inferenceEngine.availability.value, t.message)
+        }
     }
+
+    override fun processQueryStreaming(query: AssistantQuery): Flow<AssistantStreamEvent> = flow {
+        preCheckOrNull(query)?.let {
+            emit(AssistantStreamEvent.FinalResponse(it))
+            return@flow
+        }
+
+        val availability = inferenceEngine.availability.value
+        if (availability != ModelAvailability.READY) {
+            emit(AssistantStreamEvent.FinalResponse(engineUnavailableResponse(availability)))
+            return@flow
+        }
+
+        try {
+            val assessment = if (hasValidatedRetriever) {
+                retriever.retrieveWithAssessment(query)
+            } else {
+                RetrievalAssessment(chunks = emptyList(), hasSufficientEvidence = false)
+            }
+            if (hasValidatedRetriever && (!assessment.hasSufficientEvidence || assessment.chunks.isEmpty()) &&
+                !isNonClinicalAppQuery(query)
+            ) {
+                emit(
+                    AssistantStreamEvent.FinalResponse(
+                        AssistantResponse.OutOfScopeRefusal(
+                            reason = assessment.failureReason ?: "Insufficient verified protocol evidence for this clinical question.",
+                            guidance = defaultOutOfScopeGuidance
+                        )
+                    )
+                )
+                return@flow
+            }
+            inferenceEngine.generateGroundedResponseStreaming(
+                InferenceRequest(query = query, retrievedChunks = assessment.chunks)
+            ).collect { event ->
+                when (event) {
+                    is InferenceStreamEvent.PartialText -> {
+                        emit(AssistantStreamEvent.PartialAnswer(event.accumulatedText))
+                    }
+                    is InferenceStreamEvent.Completed -> {
+                        emit(
+                            AssistantStreamEvent.FinalResponse(
+                                AssistantResponse.ProtocolAnswer(
+                                    answerText = event.result.answerText,
+                                    citations = event.result.usedCitations,
+                                    clinicalNotice = event.result.confidenceNote
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (t: Throwable) {
+            emit(
+                AssistantStreamEvent.FinalResponse(
+                    engineUnavailableResponse(inferenceEngine.availability.value, t.message)
+                )
+            )
+        }
+    }
+
+    private suspend fun preCheckOrNull(query: AssistantQuery): AssistantResponse? {
+        return when (val preCheck = safetyEngine.evaluatePreInference(query)) {
+            is SafetyPreCheckResult.EmergencyEscalation -> AssistantResponse.EmergencyReferral(
+                headline = preCheck.escalationSummary,
+                dangerSigns = preCheck.dangerSigns,
+                immediateInstruction = preCheck.immediateActionInstruction,
+                citations = preCheck.citations,
+                suggestedProtocolId = preCheck.matchedProtocolId
+            )
+            is SafetyPreCheckResult.OutOfScope -> AssistantResponse.OutOfScopeRefusal(
+                reason = preCheck.reason,
+                guidance = preCheck.guidance ?: defaultOutOfScopeGuidance,
+                suggestedProtocolId = preCheck.suggestedProtocolId
+            )
+            is SafetyPreCheckResult.ClarificationNeeded -> AssistantResponse.Clarification(
+                question = preCheck.prompt,
+                options = preCheck.suggestedOptions
+            )
+            SafetyPreCheckResult.SafeToProceed -> null
+        }
+    }
+
+    private fun engineUnavailableResponse(
+        availability: ModelAvailability,
+        errorMessage: String? = null
+    ): AssistantResponse.EngineUnavailable = AssistantResponse.EngineUnavailable(
+        status = AssistantEngineStatus(
+            safetyEngineConnected = true,
+            retrieverConnected = hasValidatedRetriever,
+            modelAvailability = availability,
+            modelIdentifier = inferenceEngine.modelIdentifier
+        ),
+        errorMessage = errorMessage
+    )
 }
 
 /**

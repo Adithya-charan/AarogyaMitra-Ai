@@ -14,39 +14,40 @@
     <string name="greeting_afternoon">శుభ మధ్యాహ్నం, %1$s</string>
     <string name="greeting_evening">శుభ సాయంత్రం, %1$s</string>
     <string name="worker_role_badge">%1$s · %2$s</string>
-    <string name="offline_status_compact">ఆఫ్‌లైన్ సిద్ధం · లోకల్ DB</string>
-    <string name="offline_status_pending">%1$d స్థానికంగా పెండింగ్</string>
-    <string name="today_summary_title">నేటి ఇంటి సందర్శనలు</string>
-    <string name="daily_progress_label">%2$d లో %1$d పూర్తయ్యాయి</string>
-    <string name="daily_progress_percent">%1$d%% పూర్తి</string>
-    <string name="metric_completed">పూర్తయినవి</string>
-    <string name="metric_remaining">మిగిలినవి</string>
+    <string name="offline_status_compact">ఆఫ్‌లైన్</string>
+    <string name="offline_status_pending">%1$d పెండింగ్</string>
+    <string name="today_summary_title">నేటి సందర్శనలు</string>
+    <string name="daily_progress_label">%2$d లో %1$d పూర్తి</string>
+    <string name="daily_progress_percent">%1$d%%</string>
+    <string name="metric_completed">నేటివి</string>
+    <string name="metric_remaining">పెండింగ్</string>
     <string name="metric_urgent">అత్యవసరం</string>
-    <string name="synthetic_data_notice">ఆఫ్‌లైన్ అభివృద్ధి మరియు శిక్షణ కోసం నమూనా (Synthetic) డేటా</string>
+    <string name="synthetic_data_notice">నమూనా డేటా</string>
 
     <!-- Sections -->
-    <string name="section_urgent_followup">అత్యవసర ఫాలో-అప్‌లు</string>
-    <string name="section_upcoming_appointments">రాబోయే టీకాలు &amp; ANC పరీక్షలు</string>
-    <string name="section_recent_activity">ఇటీవలి కుటుంబ కార్యకలాపాలు</string>
-    <string name="action_view_all">అన్నీ చూడండి</string>
+    <string name="section_urgent_followup">అత్యవసర కేసులు</string>
+    <string name="section_upcoming_appointments">గుర్తుచేసేవి</string>
+    <string name="section_recent_activity">ఇటీవలివి</string>
+    <string name="action_view_all">అన్నీ</string>
     <string name="action_open">తెరవండి</string>
-    <string name="action_record_visit">నమోదు చేయండి</string>
+    <string name="action_record_visit">అప్‌డేట్</string>
     <string name="action_mark_complete">పూర్తి</string>
-    <string name="action_protocols">ప్రోటోకాల్ లైబ్రరీ</string>
+    <string name="action_protocols">ప్రోటోకాల్స్</string>
 
     <!-- Assistant & Emergency Banners -->
-    <string name="assistant_banner_title">ఫీల్డ్ హెల్త్ అసిస్టెంట్</string>
-    <string name="assistant_banner_subtitle">భవిష్యత్ ఆఫ్‌లైన్ AI మరియు ప్రోటోకాల్ శోధన కోసం సిద్ధం చేసిన ఇంటర్‌ఫేస్</string>
-    <string name="assistant_banner_cta">సహాయకుడిని తెరవండి</string>
+    <string name="assistant_banner_title">సహాయకుడిని అడగండి</string>
+    <string name="assistant_banner_subtitle">ఆరోగ్య సందేహాలు</string>
+    <string name="assistant_banner_cta">తెరవండి</string>
     <string name="emergency_referral_title">అత్యవసర రిఫరల్</string>
-    <string name="emergency_referral_subtitle">108 / 102 అంబులెన్స్ &amp; PHC లాగ్</string>
-    <string name="protocol_quick_title">ప్రోటోకాల్ లైబ్రరీ</string>
-    <string name="protocol_quick_subtitle">ఆఫ్‌లైన్ ANC, HBNC &amp; IMNCI మార్గదర్శకాలు</string>
+    <string name="emergency_referral_subtitle">108 / 102 కాల్ లేదా నమోదు</string>
+    <string name="protocol_quick_title">ప్రోటోకాల్స్</string>
+    <string name="protocol_quick_subtitle">ఆఫ్‌లైన్ గైడ్‌లు</string>
+    <string name="home_find_household">కుటుంబం వెతకండి</string>
 
     <!-- Visits Screen -->
-    <string name="visits_title">సందర్శనల షెడ్యూల్</string>
-    <string name="visits_subtitle">గ్రామ కుటుంబ సందర్శనలు మరియు ఫాలో-అప్‌లు</string>
-    <string name="visits_search_hint">సభ్యుని పేరు, కుటుంబ ID లేదా కారణం వెతకండి</string>
+    <string name="visits_title">సందర్శనలు</string>
+    <string name="visits_subtitle">రోజువారీ షెడ్యూల్</string>
+    <string name="visits_search_hint">పేరు లేదా ఇంటి ID వెతకండి</string>
     <string name="filter_all">అన్నీ</string>
     <string name="filter_due_today">పెండింగ్</string>
     <string name="filter_urgent">అత్యవసరం</string>
@@ -83,32 +84,32 @@
     <string name="label_reason">సందర్శన కారణం</string>
 
     <!-- Assistant Screen -->
-    <string name="assistant_title">ఫీల్డ్ అసిస్టెంట్</string>
-    <string name="assistant_subtitle">ఆఫ్‌లైన్ సిద్ధమైన ఇంటర్‌ఫేస్</string>
-    <string name="assistant_engine_status">ఆఫ్‌లైన్ AI ఇంజిన్: లోడ్ కాలేదు</string>
-    <string name="assistant_engine_desc">ఈ వెర్షన్‌లో ఎటువంటి LLM లేదా క్లౌడ్ API లేదు. ప్రశ్నలు స్థానికంగా సేవ్ చేయబడి ధృవీకరించబడిన ప్రోటోకాల్‌లతో అనుసంధానించబడతాయి.</string>
-    <string name="assistant_open_protocols_btn">ప్రోటోకాల్ లైబ్రరీ చూడండి</string>
-    <string name="assistant_input_hint">ప్రశ్న లేదా ప్రోటోకాల్ అంశాన్ని టైప్ చేయండి…</string>
+    <string name="assistant_title">ఆరోగ్య సహాయకుడు</string>
+    <string name="assistant_subtitle">అందుబాటులో లేదు · AI కలపలేదు</string>
+    <string name="assistant_engine_status">సహాయకుడు అందుబాటులో లేరు</string>
+    <string name="assistant_engine_desc">AI ఇంకా కనెక్ట్ కాలేదు. ఆఫ్‌లైన్ గైడ్‌ల కోసం ప్రోటోకాల్స్ తెరవండి.</string>
+    <string name="assistant_open_protocols_btn">ప్రోటోకాల్స్ తెరవండి</string>
+    <string name="assistant_input_hint">సందేశం…</string>
     <string name="assistant_send">పంపు</string>
     <string name="assistant_clear">క్లియర్</string>
-    <string name="assistant_quick_topics">త్వరిత ప్రోటోకాల్ అంశాలు</string>
-    <string name="assistant_topic_anc">ANC ప్రమాద సంకేతాల చెక్‌లిస్ట్</string>
-    <string name="assistant_topic_hbnc">HBNC 3వ రోజు నవజాత శిశు పరీక్ష</string>
-    <string name="assistant_topic_imm">శిశు టీకాల షెడ్యూల్</string>
-    <string name="assistant_topic_ors">అతిసారం ORS &amp; జింక్ మార్గదర్శకం</string>
-    <string name="assistant_placeholder_reply">ఈ వెర్షన్‌లో లోకల్ AI మోడల్ కనెక్ట్ కాలేదు, కాబట్టి స్వయంచాలక వైద్య సలహా ఇవ్వబడదు. ఆఫ్‌లైన్ సూచన కోసం క్రింది ప్రోటోకాల్ లైబ్రరీలో \"%1$s\" చూడండి.</string>
-    <string name="assistant_placeholder_reply_general">ఈ వెర్షన్‌లో లోకల్ AI మోడల్ కనెక్ట్ కాలేదు, కాబట్టి స్వయంచాలక వైద్య సలహా ఇవ్వబడదు. దయచేసి ప్రోటోకాల్ లైబ్రరీని చూడండి లేదా అత్యవసర కేసులను PHC వైద్య అధికారికి నివేదించండి.</string>
+    <string name="assistant_quick_topics">త్వరిత అంశాలు</string>
+    <string name="assistant_topic_anc">ANC ప్రమాద సంకేతాలు</string>
+    <string name="assistant_topic_hbnc">నవజాత శిశు పరీక్ష</string>
+    <string name="assistant_topic_imm">టీకాల షెడ్యూల్</string>
+    <string name="assistant_topic_ors">ORS &amp; జింక్</string>
+    <string name="assistant_placeholder_reply">AI ఇంకా కలపలేదు కాబట్టి సహాయకుడు అందుబాటులో లేరు. క్రింద \"%1$s\" చూడండి.</string>
+    <string name="assistant_placeholder_reply_general">AI ఇంకా కలపలేదు కాబట్టి సహాయకుడు అందుబాటులో లేరు. ప్రోటోకాల్స్ చూడండి లేదా PHC డాక్టర్‌ను సంప్రదించండి.</string>
     <string name="assistant_open_matched_protocol">%1$s తెరవండి</string>
-    <string name="assistant_voice_prepared">వాయిస్ ఇన్‌పుట్ భవిష్యత్ ఆఫ్‌లైన్ స్పీచ్ మాడ్యూల్ కోసం సిద్ధంగా ఉంది</string>
+    <string name="assistant_voice_prepared">వాయిస్ మాడ్యూల్ త్వరలో జోడించబడుతుంది</string>
 
     <!-- Households Screen -->
     <string name="households_title">కుటుంబాలు</string>
-    <string name="households_subtitle">%1$d నమూనా రికార్డులు ఆఫ్‌లైన్‌లో ఉన్నాయి</string>
-    <string name="households_search_hint">కుటుంబ యజమాని, ID లేదా వార్డు వెతకండి</string>
-    <string name="filter_high_risk">అధిక ప్రమాదం</string>
-    <string name="filter_anc">ANC</string>
-    <string name="filter_infant">5 ఏళ్లలోపు</string>
-    <string name="action_add_household">కుటుంబం చేర్చండి</string>
+    <string name="households_subtitle">%1$d నమూనా కుటుంబాలు</string>
+    <string name="households_search_hint">పేరు లేదా ఇంటి ID వెతకండి</string>
+    <string name="filter_high_risk">అత్యవసరం</string>
+    <string name="filter_anc">తల్లి</string>
+    <string name="filter_infant">పిల్లలు</string>
+    <string name="action_add_household">చేర్చు</string>
     <string name="risk_high">అధిక ప్రమాదం</string>
     <string name="risk_moderate">మధ్యస్థం</string>
     <string name="risk_low">సాధారణం</string>
@@ -195,20 +196,20 @@
     <string name="action_back">వెనుకకు</string>
 
     <!-- Accurate Connectivity & Theme -->
-    <string name="conn_offline">ఆఫ్‌లైన్ · లోకల్ DB</string>
-    <string name="conn_limited">తక్కువ సిగ్నల్ · లోకల్ DB</string>
-    <string name="conn_online_local">నెట్‌వర్క్ ఉంది · ఆఫ్‌లైన్-ఫస్ట్</string>
-    <string name="theme_section_title">యాప్ రూపం (థీమ్)</string>
-    <string name="theme_system">సిస్టమ్ డిఫాల్ట్</string>
-    <string name="theme_light">లైట్ ఐవరీ</string>
-    <string name="theme_dark">డార్క్ ఫారెస్ట్</string>
+    <string name="conn_offline">ఆఫ్‌లైన్</string>
+    <string name="conn_limited">తక్కువ సిగ్నల్</string>
+    <string name="conn_online_local">ఆన్‌లైన్</string>
+    <string name="theme_section_title">థీమ్</string>
+    <string name="theme_system">ఆటో</string>
+    <string name="theme_light">లైట్</string>
+    <string name="theme_dark">డార్క్</string>
 
     <!-- Protocol Search & Categories -->
-    <string name="protocols_search_hint">ప్రోటోకాల్, కోడ్ లేదా లక్షణాలు వెతకండి</string>
+    <string name="protocols_search_hint">ప్రోటోకాల్స్ వెతకండి</string>
     <string name="proto_cat_all">అన్నీ</string>
-    <string name="proto_cat_maternal">మాతృ సంరక్షణ (ANC)</string>
-    <string name="proto_cat_child">నవజాత &amp; శిశు</string>
-    <string name="proto_cat_fever">జ్వరం &amp; ట్రయాజ్</string>
+    <string name="proto_cat_maternal">తల్లి</string>
+    <string name="proto_cat_child">శిశువు</string>
+    <string name="proto_cat_fever">జ్వరం</string>
     <string name="protocols_empty_title">సరిపోయే ప్రోటోకాల్స్ లేవు</string>
     <string name="protocols_empty_desc">మరొక వర్గాన్ని ఎంచుకోండి లేదా శోధనను క్లియర్ చేయండి.</string>
 
@@ -284,4 +285,63 @@
     <string name="ai_emergency_header">అత్యవసర రిఫరల్ హెచ్చరిక</string>
     <string name="ai_clarification_header">మరింత స్పష్టత అవసరం</string>
     <string name="ai_refusal_header">పరిధికి బయట ఉన్న ప్రశ్న</string>
+
+    <!-- Onboarding & Demo -->
+    <string name="onboarding_skip">దాటవేయి</string>
+    <string name="onboarding_continue">కొనసాగించండి</string>
+    <string name="onboarding_get_started">ప్రారంభించండి</string>
+    <string name="onboarding_welcome_headline">నెట్‌వర్క్ లేకున్నా నిరంతర సంరక్షణ.</string>
+    <string name="onboarding_welcome_body">ప్రతి ఇంటి సందర్శనకు మీ నమ్మకమైన సహచరి.</string>
+    <string name="onboarding_lang_headline">మీ భాష. మీ సౌకర్యం.</string>
+    <string name="onboarding_ready_headline">ప్రతి సందర్శనకు సిద్ధం.</string>
+    <string name="onboarding_feat_visits">కుటుంబ సందర్శనలు ప్లాన్ చేయండి</string>
+    <string name="onboarding_feat_protocols">ఆఫ్‌లైన్‌లో ప్రోటోకాల్స్ చూడండి</string>
+    <string name="onboarding_feat_referrals">రిఫరల్స్ నిర్వహించండి</string>
+    <string name="profile_version_info">వెర్షన్ %1$s</string>
+
+    <!-- Refinement States & Confirmations -->
+    <string name="action_undo">రద్దు చేయి</string>
+    <string name="visit_recorded_banner">%1$s సందర్శన సేవ్ అయింది</string>
+    <string name="all_visits_done_title">నేటి సందర్శనలు పూర్తయ్యాయి</string>
+    <string name="all_visits_done_desc">షెడ్యూల్ చేసిన అన్ని సందర్శనలు పూర్తయ్యాయి.</string>
+    <string name="search_clear_action">శోధన క్లియర్ చేయండి</string>
+    <string name="filter_reset_action">అన్నీ చూపు</string>
+    <string name="member_remove_confirm_title">సభ్యుడిని తొలగించాలా?</string>
+    <string name="member_remove_confirm_body">%1$s ను ఈ కుటుంబ రికార్డు నుండి తొలగించాలా?</string>
+    <string name="label_date">తేదీ</string>
+    <string name="label_time">సమయం</string>
+    <string name="label_facility_location">కేంద్రం / ప్రదేశం</string>
+    <string name="label_protocol_title">ప్రోటోకాల్ శీర్షిక</string>
+
+    <!-- Debug Ollama Assistant Runtime Strings -->
+    <string name="assistant_subtitle_dev_ready">డెవ్ ప్రివ్యూ · %1$s (ల్యాప్‌టాప్)</string>
+    <string name="assistant_subtitle_connecting">Ollama తో కనెక్ట్ అవుతోంది…</string>
+    <string name="assistant_subtitle_dev_error">Ollama అందుబాటులో లేదు · సెట్ చేయండి</string>
+    <string name="assistant_dev_empty_title">నాన్-క్లినికల్ డెవ్ ప్రివ్యూ</string>
+    <string name="assistant_dev_empty_desc">ల్యాప్‌టాప్ Ollama (%1$s) కు కనెక్ట్ అయింది. నాన్-క్లినికల్ టెస్టింగ్ కోసం తెలుగు, హిందీ, ఇంగ్లీష్ ప్రశ్నలు అడగవచ్చు.</string>
+    <string name="assistant_generating">సమాధానం సిద్ధమవుతోంది…</string>
+    <string name="assistant_stop">ఆపు</string>
+    <string name="assistant_cancelled">సమాధానం ఆపివేయబడింది.</string>
+    <string name="assistant_retry">మళ్లీ ప్రయత్నించండి</string>
+    <string name="assistant_dev_config_title">డీబగ్ Ollama సెట్టింగులు</string>
+    <string name="assistant_dev_config_desc">ల్యాప్‌టాప్ Ollama ద్వారా డెవలప్‌మెంట్ ప్రివ్యూ (స్వతంత్ర ఆఫ్‌లైన్ మోడ్ కాదు). క్లినికల్ సలహాలు నిలిపివేయబడ్డాయి.</string>
+    <string name="assistant_dev_endpoint_label">Ollama Base URL</string>
+    <string name="assistant_dev_model_label">మోడల్ ID</string>
+    <string name="assistant_dev_enable_label">డీబగ్ Ollama ప్రొవైడర్ ప్రారంభించు</string>
+    <string name="assistant_dev_test_btn">సేవ్ &amp; టెస్ట్</string>
+    <string name="assistant_dev_invalid_url">స్థానిక http URL మాత్రమే వాడండి (ఉదా. http://10.0.2.2:11434)</string>
+    <string name="assistant_log_referral">రెఫరల్ నమోదు</string>
+
+    <!-- Local Offline Model Installer Strings -->
+    <string name="assistant_subtitle_native_ready">ఆఫ్‌లైన్ CPU · %1$s</string>
+    <string name="model_install_card_title">ఆఫ్‌లైన్ AI మోడల్</string>
+    <string name="model_install_not_installed">%1$s (557.3 MB) ఇంకా ఇన్‌స్టాల్ కాలేదు. ఆఫ్‌లైన్ CPU వినియోగం కోసం ధృవీకరించిన .litertlm ఫైల్‌ను ఇంపోర్ట్ చేయండి.</string>
+    <string name="model_install_btn">మోడల్ ఇంపోర్ట్ (.litertlm)</string>
+    <string name="model_remove_btn">తొలగించు</string>
+    <string name="model_phase_checking">స్టోరేజ్ తనిఖీ చేస్తోంది…</string>
+    <string name="model_phase_copying">కాపీ &amp; SHA-256 తనిఖీ… %1$d%%</string>
+    <string name="model_phase_verifying">LiteRT-LM CPU సిద్ధమవుతోంది…</string>
+    <string name="model_installed_badge">ధృవీకరించిన SHA-256 · %1$s</string>
+    <string name="assistant_native_empty_title">ఆఫ్‌లైన్ CPU AI సిద్ధం</string>
+    <string name="assistant_native_empty_desc">నెట్‌వర్క్ లేదా ల్యాప్‌టాప్ లేకుండా ఆండ్రాయిడ్ CPU పై %1$s నడుస్తోంది. నాన్-క్లినికల్ టెస్టింగ్ కోసం తెలుగు, హిందీ, ఇంగ్లీష్ ప్రశ్నలు అడగవచ్చు.</string>
 </resources>

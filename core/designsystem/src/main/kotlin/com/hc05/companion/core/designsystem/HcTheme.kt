@@ -19,6 +19,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+object HcSpacing {
+    val xxs = 4.dp
+    val xs = 6.dp
+    val sm = 8.dp
+    val md = 12.dp
+    val lg = 16.dp
+    val xl = 20.dp
+    val xxl = 24.dp
+}
+
+object HcRadius {
+    val xs = 8.dp
+    val sm = 10.dp
+    val md = 14.dp
+    val lg = 18.dp
+    val pill = 999.dp
+}
+
 @Immutable
 data class HcColorPalette(
     val isDark: Boolean,
@@ -51,60 +69,60 @@ data class HcColorPalette(
 
 val LightHcPalette = HcColorPalette(
     isDark = false,
-    Background = Color(0xFFF7F8F5),
-    Surface = Color(0xFFFFFFFF),
-    SurfaceSubtle = Color(0xFFF0F2EE),
-    SurfaceMuted = Color(0xFFE6EAE5),
-    Border = Color(0xFFE2E7E3),
-    BorderStrong = Color(0xFFC9D1CB),
-    ForestGreen = Color(0xFF123D32),
-    Primary = Color(0xFF247A5A),
-    PrimaryDark = Color(0xFF123D32),
-    PrimaryContainer = Color(0xFFE6F2ED),
-    PrimaryBorder = Color(0xFFBBD7CB),
+    Background = Color(0xFFF7F8F4),      // Warm ivory canvas
+    Surface = Color(0xFFFFFFFF),         // Elevated pure white card & list surface
+    SurfaceSubtle = Color(0xFFEFF3EE),   // Soft sage-ivory tonal container
+    SurfaceMuted = Color(0xFFE3EAE3),    // Muted sage inactive fill
+    Border = Color(0xFFE5EAE4),          // Hairline warm sage border
+    BorderStrong = Color(0xFFCAD4CD),    // Crisp interactive outline
+    ForestGreen = Color(0xFF10372E),     // Deep signature forest green
+    Primary = Color(0xFF1A5E48),         // High-contrast emerald accent
+    PrimaryDark = Color(0xFF10372E),     // Deep forest foreground on sage containers
+    PrimaryContainer = Color(0xFFE6F0EB),// Muted sage container
+    PrimaryBorder = Color(0xFFC3D8CE),   // Sage outline
     OnPrimary = Color(0xFFFFFFFF),
-    TextPrimary = Color(0xFF17231E),
-    TextSecondary = Color(0xFF47574F),
-    TextTertiary = Color(0xFF6B7B73),
-    Urgent = Color(0xFFB32D25),
-    UrgentContainer = Color(0xFFFCECEA),
-    UrgentBorder = Color(0xFFE8BEBA),
-    Warning = Color(0xFF8C5314),
-    WarningContainer = Color(0xFFFBF3E6),
-    WarningBorder = Color(0xFFE4CFAF),
-    Success = Color(0xFF247A5A),
-    SuccessContainer = Color(0xFFE6F2ED),
-    OfflinePillBg = Color(0xFFEEF1EC),
-    OfflinePillText = Color(0xFF25352E)
+    TextPrimary = Color(0xFF101A15),     // Near-black botanical ink
+    TextSecondary = Color(0xFF4D5D55),   // Balanced slate-sage copy
+    TextTertiary = Color(0xFF74847C),    // Muted metadata
+    Urgent = Color(0xFFC62828),          // Clinical emergency red
+    UrgentContainer = Color(0xFFFDECEC),
+    UrgentBorder = Color(0xFFF3C6C6),
+    Warning = Color(0xFF9A5B13),
+    WarningContainer = Color(0xFFFCF4E8),
+    WarningBorder = Color(0xFFECD7B8),
+    Success = Color(0xFF1A5E48),
+    SuccessContainer = Color(0xFFE6F0EB),
+    OfflinePillBg = Color(0xFFFFFFFF),
+    OfflinePillText = Color(0xFF23342C)
 )
 
 val DarkHcPalette = HcColorPalette(
     isDark = true,
-    Background = Color(0xFF0F1512),
-    Surface = Color(0xFF161E1A),
-    SurfaceSubtle = Color(0xFF1D2621),
-    SurfaceMuted = Color(0xFF25302A),
-    Border = Color(0xFF28342E),
-    BorderStrong = Color(0xFF394840),
-    ForestGreen = Color(0xFF1E5747),
-    Primary = Color(0xFF48A882),
-    PrimaryDark = Color(0xFFC6E8D9),
-    PrimaryContainer = Color(0xFF163227),
-    PrimaryBorder = Color(0xFF295846),
-    OnPrimary = Color(0xFF081A13),
-    TextPrimary = Color(0xFFECF1ED),
-    TextSecondary = Color(0xFFB1C0B8),
-    TextTertiary = Color(0xFF82928A),
-    Urgent = Color(0xFFE4675E),
-    UrgentContainer = Color(0xFF321715),
-    UrgentBorder = Color(0xFF5D2824),
-    Warning = Color(0xFFE0A458),
-    WarningContainer = Color(0xFF2C2111),
-    WarningBorder = Color(0xFF533D1F),
-    Success = Color(0xFF48A882),
-    SuccessContainer = Color(0xFF163227),
-    OfflinePillBg = Color(0xFF1D2621),
-    OfflinePillText = Color(0xFFD0DBD5)
+    Background = Color(0xFF0C120F),
+    Surface = Color(0xFF141D19),
+    SurfaceSubtle = Color(0xFF1B2721),
+    SurfaceMuted = Color(0xFF24332C),
+    Border = Color(0xFF24312A),
+    BorderStrong = Color(0xFF36483E),
+    ForestGreen = Color(0xFF184A3C),
+    Primary = Color(0xFF53B891),
+    PrimaryDark = Color(0xFFCBEADF),
+    PrimaryContainer = Color(0xFF17362A),
+    PrimaryBorder = Color(0xFF285845),
+    OnPrimary = Color(0xFF071A13),
+    TextPrimary = Color(0xFFEDF2EE),
+    TextSecondary = Color(0xFFACC0B5),
+    TextTertiary = Color(0xFF7B8E84),
+    Urgent = Color(0xFFEF6C64),
+    UrgentContainer = Color(0xFF341816),
+    UrgentBorder = Color(0xFF612B27),
+    Warning = Color(0xFFE5AA5C),
+    WarningContainer = Color(0xFF2D2212),
+    WarningBorder = Color(0xFF543E1F),
+    Success = Color(0xFF53B891),
+    SuccessContainer = Color(0xFF17362A),
+    OfflinePillBg = Color(0xFF1B2721),
+    OfflinePillText = Color(0xFFD0DCD6)
 )
 
 val LocalHcColors = staticCompositionLocalOf { LightHcPalette }
@@ -190,15 +208,15 @@ private fun hcTypography(p: HcColorPalette) = Typography(
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 21.sp,
-        lineHeight = 27.sp,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
         letterSpacing = (-0.2).sp,
         color = p.TextPrimary
     ),
     headlineSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
+        fontSize = 19.sp,
         lineHeight = 24.sp,
         letterSpacing = (-0.1).sp,
         color = p.TextPrimary
@@ -219,9 +237,9 @@ private fun hcTypography(p: HcColorPalette) = Typography(
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 19.sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.5.sp,
+        lineHeight = 20.sp,
         color = p.TextPrimary
     ),
     bodyLarge = TextStyle(
@@ -241,8 +259,8 @@ private fun hcTypography(p: HcColorPalette) = Typography(
     bodySmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = 12.5.sp,
+        lineHeight = 17.sp,
         color = p.TextTertiary
     ),
     labelLarge = TextStyle(
@@ -261,29 +279,32 @@ private fun hcTypography(p: HcColorPalette) = Typography(
     ),
     labelSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.25.sp,
         color = p.TextTertiary
     )
 )
 
 val HcShapes = Shapes(
-    small = RoundedCornerShape(6.dp),
-    medium = RoundedCornerShape(10.dp),
-    large = RoundedCornerShape(12.dp)
+    small = RoundedCornerShape(HcRadius.xs),
+    medium = RoundedCornerShape(HcRadius.md),
+    large = RoundedCornerShape(HcRadius.lg)
 )
 
 @Composable
 fun HcTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    reduceMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val palette = if (darkTheme) DarkHcPalette else LightHcPalette
     val colorScheme = if (darkTheme) hcMaterialDarkScheme(palette) else hcMaterialLightScheme(palette)
 
-    CompositionLocalProvider(LocalHcColors provides palette) {
+    CompositionLocalProvider(
+        LocalHcColors provides palette,
+        LocalHcReducedMotion provides reduceMotion
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = hcTypography(palette),

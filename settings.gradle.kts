@@ -24,6 +24,8 @@ rootProject.name = "HC05Companion"
 include(":app")
 include(":core:model")
 include(":core:ai-contract")
+include(":core:ai-runtime")
+include(":core:ai-native")
 include(":core:localization")
 include(":core:designsystem")
 include(":core:database")

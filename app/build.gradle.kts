@@ -16,7 +16,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "OLLAMA_DEV_ENABLED", "true")
+            buildConfigField("String", "OLLAMA_BASE_URL", "\"http://10.0.2.2:11434\"")
+            buildConfigField("String", "OLLAMA_MODEL_ID", "\"gemma4:e2b\"")
+        }
         release {
+            buildConfigField("boolean", "OLLAMA_DEV_ENABLED", "false")
+            buildConfigField("String", "OLLAMA_BASE_URL", "\"\"")
+            buildConfigField("String", "OLLAMA_MODEL_ID", "\"\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -32,18 +40,22 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:ai-contract"))
+    implementation(project(":core:ai-runtime"))
+    implementation(project(":core:ai-native"))
     implementation(project(":core:localization"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
     implementation(project(":core:data"))
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

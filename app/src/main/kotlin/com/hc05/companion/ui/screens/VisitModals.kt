@@ -5,30 +5,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +28,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hc05.companion.core.designsystem.HcColors
 import com.hc05.companion.core.designsystem.HcFilterChip
 import com.hc05.companion.core.designsystem.HcHairlineDivider
+import com.hc05.companion.core.designsystem.HcModalBottomSheet
+import com.hc05.companion.core.designsystem.HcRadius
+import com.hc05.companion.core.designsystem.HcSheetActionRow
+import com.hc05.companion.core.designsystem.hcPressScale
+import com.hc05.companion.core.designsystem.hcRipple
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.Household
@@ -57,7 +57,6 @@ fun RecordVisitSheet(
     onDismiss: () -> Unit,
     onSave: (status: VisitStatus, bp: String, tempC: String, notes: String) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedStatus by remember(visit.id) {
         mutableStateOf(
             if (visit.status == VisitStatus.PENDING) VisitStatus.COMPLETED else visit.status
@@ -67,18 +66,12 @@ fun RecordVisitSheet(
     var tempC by remember(visit.id) { mutableStateOf(visit.recordedTempC) }
     var notes by remember(visit.id) { mutableStateOf(visit.clinicalNotes) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             Text(
                 text = hcString(LocR.string.record_visit_sheet_title),
@@ -91,6 +84,24 @@ fun RecordVisitSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = HcColors.TextSecondary
             )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "${visitTypeLabel(visit.visitType)} · ${visit.scheduledDateLabel} · ${visit.scheduledTimeLabel}",
+                style = MaterialTheme.typography.labelMedium,
+                color = HcColors.Primary
+            )
+            if (visit.reasonSummary.isNotBlank()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = visit.reasonSummary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = HcColors.TextPrimary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(HcColors.SurfaceSubtle, RoundedCornerShape(HcRadius.sm))
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                )
+            }
             Spacer(modifier = Modifier.height(14.dp))
             HcHairlineDivider()
             Spacer(modifier = Modifier.height(14.dp))
@@ -158,31 +169,12 @@ fun RecordVisitSheet(
             )
 
             Spacer(modifier = Modifier.height(18.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
-                }
-                Button(
-                    onClick = { onSave(selectedStatus, bp, tempC, notes) },
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(hcString(LocR.string.action_save_visit), color = HcColors.OnPrimary)
-                }
-            }
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.action_save_visit),
+                onCancel = onDismiss,
+                onConfirm = { onSave(selectedStatus, bp, tempC, notes) }
+            )
         }
     }
 }
@@ -200,25 +192,19 @@ fun NewVisitSheet(
         reason: String
     ) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptic = LocalHapticFeedback.current
     var selectedHousehold by remember(households) { mutableStateOf(households.firstOrNull()) }
     var memberName by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf(VisitType.GENERAL_FOLLOWUP) }
     var selectedPriority by remember { mutableStateOf(VisitPriority.SCHEDULED) }
     var reason by remember { mutableStateOf("") }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             Text(
                 text = hcString(LocR.string.new_visit_sheet_title),
@@ -241,16 +227,25 @@ fun NewVisitSheet(
             ) {
                 households.forEach { hh ->
                     val selected = hh.id == selectedHousehold?.id
+                    val interaction = remember(hh.id) { MutableInteractionSource() }
                     Column(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
+                            .hcPressScale(interaction, 0.96f)
+                            .clip(RoundedCornerShape(HcRadius.sm))
                             .background(if (selected) HcColors.PrimaryContainer else HcColors.Background)
                             .border(
                                 1.dp,
                                 if (selected) HcColors.Primary else HcColors.Border,
-                                RoundedCornerShape(10.dp)
+                                RoundedCornerShape(HcRadius.sm)
                             )
-                            .clickable { selectedHousehold = hh }
+                            .clickable(
+                                interactionSource = interaction,
+                                indication = hcRipple(bounded = true),
+                                role = Role.Tab
+                            ) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                selectedHousehold = hh
+                            }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
@@ -330,36 +325,16 @@ fun NewVisitSheet(
             )
 
             Spacer(modifier = Modifier.height(18.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.action_save_visit),
+                primaryEnabled = selectedHousehold != null,
+                onCancel = onDismiss,
+                onConfirm = {
+                    val hh = selectedHousehold ?: return@HcSheetActionRow
+                    onCreate(hh, memberName, selectedType, selectedPriority, reason)
                 }
-                Button(
-                    onClick = {
-                        val hh = selectedHousehold ?: return@Button
-                        onCreate(hh, memberName, selectedType, selectedPriority, reason)
-                    },
-                    enabled = selectedHousehold != null,
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 16.dp)
-                ) {
-                    Text(hcString(LocR.string.action_save_visit), color = HcColors.OnPrimary)
-                }
-            }
+            )
         }
     }
 }

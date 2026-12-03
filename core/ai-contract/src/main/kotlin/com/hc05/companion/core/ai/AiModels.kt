@@ -44,11 +44,14 @@ sealed interface SafetyPreCheckResult {
         val dangerSigns: List<DangerSignMatch>,
         val escalationSummary: String,
         val immediateActionInstruction: String,
-        val matchedProtocolId: String? = null
+        val matchedProtocolId: String? = null,
+        val citations: List<ProtocolCitation> = emptyList()
     ) : SafetyPreCheckResult
 
     data class OutOfScope(
-        val reason: String
+        val reason: String,
+        val guidance: String? = null,
+        val suggestedProtocolId: String? = null
     ) : SafetyPreCheckResult
 
     data class ClarificationNeeded(
@@ -62,12 +65,21 @@ data class ProtocolCitation(
     val protocolCode: String,
     val sectionTitle: String,
     val excerpt: String,
-    val sourceLabel: String
+    val sourceLabel: String,
+    val documentTitle: String = "",
+    val sectionId: String = "",
+    val pageReference: String? = null
 )
 
 data class RetrievedProtocolChunk(
     val citation: ProtocolCitation,
     val relevanceScore: Float
+)
+
+data class RetrievalAssessment(
+    val chunks: List<RetrievedProtocolChunk>,
+    val hasSufficientEvidence: Boolean,
+    val failureReason: String? = null
 )
 
 data class InferenceRequest(
@@ -80,6 +92,22 @@ data class InferenceResult(
     val usedCitations: List<ProtocolCitation>,
     val confidenceNote: String? = null
 )
+
+/**
+ * Incremental inference output emitted during token streaming.
+ */
+sealed interface InferenceStreamEvent {
+    data class PartialText(val accumulatedText: String) : InferenceStreamEvent
+    data class Completed(val result: InferenceResult) : InferenceStreamEvent
+}
+
+/**
+ * Incremental assistant pipeline output keeping deterministic safety checks ahead of streaming.
+ */
+sealed interface AssistantStreamEvent {
+    data class PartialAnswer(val accumulatedText: String) : AssistantStreamEvent
+    data class FinalResponse(val response: AssistantResponse) : AssistantStreamEvent
+}
 
 /**
  * Structured response contract rendered by the HC-05 Assistant UI.
@@ -108,11 +136,13 @@ sealed interface AssistantResponse {
 
     data class OutOfScopeRefusal(
         val reason: String,
-        val guidance: String
+        val guidance: String,
+        val suggestedProtocolId: String? = null
     ) : AssistantResponse
 
     data class EngineUnavailable(
         val status: AssistantEngineStatus,
-        val suggestedProtocolId: String? = null
+        val suggestedProtocolId: String? = null,
+        val errorMessage: String? = null
     ) : AssistantResponse
 }

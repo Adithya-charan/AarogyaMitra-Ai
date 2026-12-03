@@ -16,7 +16,12 @@ class HcViewModelFactory(
             modelClass.isAssignableFrom(VisitsViewModel::class.java) ->
                 VisitsViewModel(container.repository) as T
             modelClass.isAssignableFrom(AssistantViewModel::class.java) ->
-                AssistantViewModel(container.assistantGateway, container.languageManager) as T
+                AssistantViewModel(
+                    assistantGateway = container.assistantGateway,
+                    languageManager = container.languageManager,
+                    ollamaDevConfigStore = container.ollamaDevConfigStore,
+                    localModelInstaller = container.localModelInstaller
+                ) as T
             modelClass.isAssignableFrom(HouseholdsViewModel::class.java) ->
                 HouseholdsViewModel(container.repository) as T
             modelClass.isAssignableFrom(HouseholdDetailViewModel::class.java) ->

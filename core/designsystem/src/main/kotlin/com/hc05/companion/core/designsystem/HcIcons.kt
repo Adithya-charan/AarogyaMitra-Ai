@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
  * Designed on a crisp 24dp viewport with consistent 1.75dp strokes for outdoor legibility.
  */
 object HcIcons {
+    private const val STROKE_WIDTH = 1.8f
 
     val ClinicalShieldCross: ImageVector by lazy {
         ImageVector.Builder(
@@ -26,7 +27,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -56,7 +57,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -87,7 +88,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -126,7 +127,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -162,7 +163,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -195,7 +196,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -223,7 +224,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -252,7 +253,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -287,7 +288,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round
             ) {
@@ -320,7 +321,7 @@ object HcIcons {
             path(
                 fill = SolidColor(Color.Transparent),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.75f,
+                strokeLineWidth = STROKE_WIDTH,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
                 pathFillType = PathFillType.NonZero

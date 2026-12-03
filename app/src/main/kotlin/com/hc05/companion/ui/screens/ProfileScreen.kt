@@ -1,10 +1,16 @@
 package com.hc05.companion.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,13 +19,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,17 +35,13 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Sms
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,21 +49,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hc05.companion.core.designsystem.BadgeTone
 import com.hc05.companion.core.designsystem.HcColors
+import com.hc05.companion.core.designsystem.HcConfirmDialog
 import com.hc05.companion.core.designsystem.HcFilterChip
 import com.hc05.companion.core.designsystem.HcHairlineDivider
-import com.hc05.companion.core.designsystem.HcIconTile
 import com.hc05.companion.core.designsystem.HcIcons
-import com.hc05.companion.core.designsystem.HcPanel
+import com.hc05.companion.core.designsystem.HcModalBottomSheet
+import com.hc05.companion.core.designsystem.HcMotion
+import com.hc05.companion.core.designsystem.HcRadius
 import com.hc05.companion.core.designsystem.HcResponsiveContainer
-import com.hc05.companion.core.designsystem.HcSectionHeader
+import com.hc05.companion.core.designsystem.HcSegmentedControl
+import com.hc05.companion.core.designsystem.HcSheetActionRow
 import com.hc05.companion.core.designsystem.HcStatusBadge
+import com.hc05.companion.core.designsystem.LocalHcReducedMotion
+import com.hc05.companion.core.designsystem.hcPressScale
+import com.hc05.companion.core.designsystem.hcRipple
+import com.hc05.companion.core.designsystem.rememberDebouncedAction
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.HealthWorker
@@ -80,11 +92,15 @@ fun ProfileScreen(
     onUpdateWorkerProfile: (HealthWorker) -> Unit,
     onUpdateSmsStatus: (smsId: String, status: SmsDispatchStatus) -> Unit,
     onDeleteSms: (smsId: String) -> Unit,
-    onResetDemoData: () -> Unit
+    onResetDemoData: () -> Unit,
+    onReplayDemoOnboarding: () -> Unit = {}
 ) {
     val worker = uiState.worker
     var showEditWorkerSheet by remember { mutableStateOf(false) }
     var showSmsQueueSheet by remember { mutableStateOf(false) }
+    var showResetConfirmDialog by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
 
     HcResponsiveContainer(
         modifier = Modifier
@@ -95,118 +111,141 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item(key = "profile_header") {
-                Text(
-                    text = hcString(LocR.string.profile_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = HcColors.TextPrimary
-                )
-            }
-
-            item(key = "profile_identity") {
-                HcPanel(
-                    containerColor = HcColors.Surface,
-                    borderColor = HcColors.Border
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    Text(
+                        text = hcString(LocR.string.profile_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = HcColors.TextPrimary
+                    )
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(HcRadius.lg),
+                        color = HcColors.Surface,
+                        border = BorderStroke(1.dp, HcColors.Border),
+                        shadowElevation = 0.dp
                     ) {
-                        HcIconTile(
-                            icon = HcIcons.WorkerProfile,
-                            tint = Color.White,
-                            containerColor = HcColors.ForestGreen,
-                            borderColor = HcColors.ForestGreen,
-                            size = 46.dp,
-                            iconSize = 22.dp
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = worker?.name ?: "Sunita Devi",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = HcColors.TextPrimary
-                            )
-                            Text(
-                                text = "${worker?.role?.name ?: "ASHA"} · ${worker?.ward ?: "Ward 4"}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = HcColors.Primary
-                            )
-                        }
-                        if (worker != null) {
-                            TextButton(
-                                onClick = { showEditWorkerSheet = true },
-                                modifier = Modifier.heightIn(min = 48.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            val initials = (worker?.name ?: "SD")
+                                .split(" ")
+                                .filter { it.isNotBlank() }
+                                .take(2)
+                                .joinToString("") { it.first().uppercaseChar().toString() }
+                                .ifBlank { "SD" }
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .background(HcColors.ForestGreen, CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = hcString(LocR.string.action_edit),
-                                    tint = HcColors.Primary,
-                                    modifier = Modifier.size(16.dp)
+                                Text(
+                                    text = initials,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = Color.White
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(hcString(LocR.string.action_edit), color = HcColors.Primary)
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = worker?.name ?: "Sunita Devi",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = HcColors.TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${worker?.role?.name ?: "ASHA"} · ${worker?.ward ?: "Ward 4"} · ${worker?.workerCode ?: "ASHA-TG-042"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = HcColors.Primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${worker?.phcName ?: "Rampur PHC"} · ${worker?.villageName ?: "Rampur Sector B"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = HcColors.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            if (worker != null) {
+                                val editInteraction = remember { MutableInteractionSource() }
+                                OutlinedButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        showEditWorkerSheet = true
+                                    },
+                                    interactionSource = editInteraction,
+                                    modifier = Modifier
+                                        .heightIn(min = 42.dp)
+                                        .hcPressScale(editInteraction, 0.96f),
+                                    shape = RoundedCornerShape(HcRadius.pill),
+                                    border = BorderStroke(1.dp, HcColors.BorderStrong),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Edit,
+                                        contentDescription = hcString(LocR.string.action_edit),
+                                        tint = HcColors.Primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = hcString(LocR.string.action_edit),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = HcColors.Primary
+                                    )
+                                }
                             }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-                    HcHairlineDivider()
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    ProfileDetailRow(
-                        label = hcString(LocR.string.profile_id_label),
-                        value = worker?.workerCode ?: "ASHA-TG-042"
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    ProfileDetailRow(
-                        label = hcString(LocR.string.profile_phc_label),
-                        value = worker?.phcName ?: "Rampur PHC"
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    ProfileDetailRow(
-                        label = hcString(LocR.string.profile_subcentre_label),
-                        value = worker?.subCentre ?: "Sub-Centre Ward 4"
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    ProfileDetailRow(
-                        label = hcString(LocR.string.profile_village_label),
-                        value = worker?.villageName ?: "Rampur Sector B"
-                    )
                 }
             }
 
             item(key = "profile_tools") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HcSectionHeader(title = hcString(LocR.string.profile_section_tools))
-                    HcPanel(
-                        containerColor = HcColors.Surface,
-                        borderColor = HcColors.Border,
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(HcRadius.lg),
+                    color = HcColors.Surface,
+                    border = BorderStroke(1.dp, HcColors.Border),
+                    shadowElevation = 0.dp
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         ProfileActionRow(
                             icon = HcIcons.ProtocolManual,
                             title = hcString(LocR.string.profile_protocol_library),
-                            subtitle = hcString(LocR.string.profile_protocol_desc),
+                            trailingLabel = null,
                             onClick = onOpenProtocolLibrary
                         )
                         HcHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         ProfileActionRow(
                             icon = Icons.Outlined.Language,
                             title = hcString(LocR.string.profile_language_settings),
-                            subtitle = hcString(
-                                LocR.string.profile_language_desc,
-                                uiState.currentLanguage.nativeName
-                            ),
+                            trailingLabel = uiState.currentLanguage.nativeName,
                             onClick = onOpenLanguageSettings
                         )
                         HcHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         ProfileActionRow(
                             icon = Icons.Outlined.Sms,
                             title = hcString(LocR.string.sms_queue_title),
-                            subtitle = "${uiState.queuedSmsCount} queued · ${uiState.pendingSmsList.size} total",
+                            trailingLabel = "${uiState.queuedSmsCount}",
                             onClick = { showSmsQueueSheet = true }
                         )
                     }
@@ -214,119 +253,188 @@ fun ProfileScreen(
             }
 
             item(key = "profile_appearance") {
-                HcPanel(
-                    containerColor = HcColors.Surface,
-                    borderColor = HcColors.Border,
-                    contentPadding = PaddingValues(16.dp)
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(HcRadius.lg),
+                    color = HcColors.Surface,
+                    border = BorderStroke(1.dp, HcColors.Border),
+                    shadowElevation = 0.dp
                 ) {
-                    Text(
-                        text = hcString(LocR.string.theme_section_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = HcColors.TextPrimary
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        HcFilterChip(
-                            label = hcString(LocR.string.theme_system),
-                            selected = uiState.themePreference == ThemePreference.SYSTEM,
-                            onClick = { onSelectTheme(ThemePreference.SYSTEM) }
+                        Text(
+                            text = hcString(LocR.string.theme_section_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = HcColors.TextPrimary
                         )
-                        HcFilterChip(
-                            label = hcString(LocR.string.theme_light),
-                            selected = uiState.themePreference == ThemePreference.LIGHT,
-                            onClick = { onSelectTheme(ThemePreference.LIGHT) }
-                        )
-                        HcFilterChip(
-                            label = hcString(LocR.string.theme_dark),
-                            selected = uiState.themePreference == ThemePreference.DARK,
-                            onClick = { onSelectTheme(ThemePreference.DARK) }
+                        HcSegmentedControl(
+                            options = listOf(
+                                ThemePreference.SYSTEM to hcString(LocR.string.theme_system),
+                                ThemePreference.LIGHT to hcString(LocR.string.theme_light),
+                                ThemePreference.DARK to hcString(LocR.string.theme_dark)
+                            ),
+                            selected = uiState.themePreference,
+                            onSelect = onSelectTheme
                         )
                     }
                 }
             }
 
             item(key = "profile_storage") {
-                HcPanel(
-                    containerColor = HcColors.Surface,
-                    borderColor = HcColors.Border
+                val resetInteraction = remember { MutableInteractionSource() }
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(HcRadius.lg),
+                    color = HcColors.Surface,
+                    border = BorderStroke(1.dp, HcColors.Border),
+                    shadowElevation = 0.dp
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        HcIconTile(
-                            icon = Icons.Outlined.CloudOff,
-                            tint = HcColors.Primary,
-                            containerColor = HcColors.PrimaryContainer,
-                            borderColor = HcColors.PrimaryBorder,
-                            size = 40.dp
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(HcColors.PrimaryContainer, CircleShape)
+                                    .border(1.dp, HcColors.PrimaryBorder, CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CloudOff,
+                                    contentDescription = null,
+                                    tint = HcColors.Primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = hcString(LocR.string.profile_storage_title),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = HcColors.TextPrimary
+                                    color = HcColors.TextPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                                HcStatusBadge(
-                                    label = connectivityLabel(uiState.connectivityState),
-                                    tone = BadgeTone.NEUTRAL
+                                Text(
+                                    text = "${hcString(LocR.string.offline_sheet_records, uiState.householdCount, uiState.visitCount)} · ${connectivityLabel(uiState.connectivityState)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = HcColors.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            Spacer(modifier = Modifier.height(2.dp))
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showResetConfirmDialog = true
+                            },
+                            interactionSource = resetInteraction,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .hcPressScale(resetInteraction, 0.975f),
+                            border = BorderStroke(1.dp, HcColors.BorderStrong),
+                            shape = RoundedCornerShape(HcRadius.pill)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Refresh,
+                                contentDescription = null,
+                                tint = HcColors.TextPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = hcString(
-                                    LocR.string.profile_storage_desc,
-                                    uiState.householdCount,
-                                    uiState.visitCount
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = HcColors.TextSecondary
+                                text = hcString(LocR.string.profile_reset_demo),
+                                color = HcColors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = uiState.resetBannerVisible,
+                            enter = fadeIn(HcMotion.selectionSpec(reducedMotion)),
+                            exit = fadeOut(HcMotion.tapSpec(reducedMotion))
+                        ) {
+                            HcStatusBadge(
+                                label = hcString(LocR.string.profile_reset_done),
+                                tone = BadgeTone.EMERALD
                             )
                         }
                     }
+                }
+            }
 
-                    Spacer(modifier = Modifier.height(14.dp))
-                    OutlinedButton(
-                        onClick = onResetDemoData,
+            item(key = "profile_version_footer") {
+                val demoInteraction = remember { MutableInteractionSource() }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = hcString(LocR.string.profile_version_info, "1.0.0"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HcColors.TextTertiary
+                    )
+                    Text(
+                        text = " · ",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HcColors.TextTertiary
+                    )
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp),
-                        border = BorderStroke(1.dp, HcColors.BorderStrong),
-                        shape = RoundedCornerShape(8.dp)
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(HcRadius.pill))
+                            .clickable(
+                                interactionSource = demoInteraction,
+                                indication = hcRipple(bounded = true),
+                                role = Role.Button
+                            ) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onReplayDemoOnboarding()
+                            }
+                            .padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
-                            tint = HcColors.TextPrimary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = hcString(LocR.string.profile_reset_demo),
-                            color = HcColors.TextPrimary
-                        )
-                    }
-
-                    if (uiState.resetBannerVisible) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        HcStatusBadge(
-                            label = hcString(LocR.string.profile_reset_done),
-                            tone = BadgeTone.EMERALD
+                            text = hcString(LocR.string.profile_demo_replay),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = HcColors.TextTertiary
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showResetConfirmDialog) {
+        HcConfirmDialog(
+            title = hcString(LocR.string.profile_reset_demo),
+            message = hcString(LocR.string.offline_sheet_records, uiState.householdCount, uiState.visitCount),
+            confirmLabel = hcString(LocR.string.action_mark_complete),
+            cancelLabel = hcString(LocR.string.action_cancel),
+            onConfirm = {
+                showResetConfirmDialog = false
+                onResetDemoData()
+            },
+            onDismiss = { showResetConfirmDialog = false }
+        )
     }
 
     if (showEditWorkerSheet && worker != null) {
@@ -351,62 +459,58 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileDetailRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = HcColors.TextSecondary
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.labelLarge,
-            color = HcColors.TextPrimary
-        )
-    }
-}
-
-@Composable
 private fun ProfileActionRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    trailingLabel: String?,
     onClick: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
+    val debouncedClick = rememberDebouncedAction(onAction = onClick)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 68.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .heightIn(min = 64.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = hcRipple(bounded = true),
+                role = Role.Button
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                debouncedClick()
+            }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        HcIconTile(
-            icon = icon,
-            tint = HcColors.Primary,
-            containerColor = HcColors.PrimaryContainer,
-            borderColor = HcColors.PrimaryBorder,
-            size = 40.dp
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = HcColors.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .background(HcColors.PrimaryContainer, CircleShape)
+                .border(1.dp, HcColors.PrimaryBorder, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = HcColors.Primary,
+                modifier = Modifier.size(20.dp)
             )
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = HcColors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (!trailingLabel.isNullOrBlank()) {
             Text(
-                text = subtitle,
+                text = trailingLabel,
                 style = MaterialTheme.typography.bodySmall,
                 color = HcColors.TextSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 1
             )
         }
         Icon(
@@ -424,7 +528,6 @@ private fun EditWorkerProfileSheet(
     onDismiss: () -> Unit,
     onSave: (HealthWorker) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var name by remember(worker.id) { mutableStateOf(worker.name) }
     var role by remember(worker.id) { mutableStateOf(worker.role) }
     var workerCode by remember(worker.id) { mutableStateOf(worker.workerCode) }
@@ -434,18 +537,12 @@ private fun EditWorkerProfileSheet(
     var ward by remember(worker.id) { mutableStateOf(worker.ward) }
     var phone by remember(worker.id) { mutableStateOf(worker.phoneNumber) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Text(
@@ -454,7 +551,12 @@ private fun EditWorkerProfileSheet(
                 color = HcColors.TextPrimary
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 WorkerRole.entries.forEach { r ->
                     HcFilterChip(
                         label = r.name,
@@ -524,45 +626,26 @@ private fun EditWorkerProfileSheet(
             }
 
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
-                }
-                Button(
-                    onClick = {
-                        onSave(
-                            worker.copy(
-                                name = name,
-                                role = role,
-                                workerCode = workerCode,
-                                villageName = village,
-                                subCentre = subCentre,
-                                phcName = phc,
-                                ward = ward,
-                                phoneNumber = phone
-                            )
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.action_save),
+                primaryEnabled = name.isNotBlank(),
+                onCancel = onDismiss,
+                onConfirm = {
+                    onSave(
+                        worker.copy(
+                            name = name,
+                            role = role,
+                            workerCode = workerCode,
+                            villageName = village,
+                            subCentre = subCentre,
+                            phcName = phc,
+                            ward = ward,
+                            phoneNumber = phone
                         )
-                    },
-                    enabled = name.isNotBlank(),
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_save), color = HcColors.OnPrimary)
+                    )
                 }
-            }
+            )
         }
     }
 }

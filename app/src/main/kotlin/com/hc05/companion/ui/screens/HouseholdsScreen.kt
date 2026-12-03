@@ -1,9 +1,13 @@
 package com.hc05.companion.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -22,11 +24,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -34,11 +38,8 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,18 +58,24 @@ import com.hc05.companion.core.designsystem.HcColors
 import com.hc05.companion.core.designsystem.HcEmptyState
 import com.hc05.companion.core.designsystem.HcFilterChip
 import com.hc05.companion.core.designsystem.HcHairlineDivider
-import com.hc05.companion.core.designsystem.HcIconTile
 import com.hc05.companion.core.designsystem.HcIcons
 import com.hc05.companion.core.designsystem.HcLoadingState
+import com.hc05.companion.core.designsystem.HcModalBottomSheet
+import com.hc05.companion.core.designsystem.HcMotion
+import com.hc05.companion.core.designsystem.HcRadius
 import com.hc05.companion.core.designsystem.HcResponsiveContainer
 import com.hc05.companion.core.designsystem.HcSearchBar
+import com.hc05.companion.core.designsystem.HcSheetActionRow
 import com.hc05.companion.core.designsystem.HcStatusBadge
+import com.hc05.companion.core.designsystem.LocalHcReducedMotion
+import com.hc05.companion.core.designsystem.hcPressScale
+import com.hc05.companion.core.designsystem.hcRipple
+import com.hc05.companion.core.designsystem.rememberDebouncedAction
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.Household
 import com.hc05.companion.core.model.RiskLevel
 import com.hc05.companion.ui.common.riskLevelLabel
-import com.hc05.companion.ui.common.riskLevelTone
 import com.hc05.companion.ui.viewmodel.HouseholdFilter
 import com.hc05.companion.ui.viewmodel.HouseholdsUiState
 
@@ -86,6 +96,9 @@ fun HouseholdsScreen(
     ) -> Unit
 ) {
     var showAddSheet by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    val addBtnInteraction = remember { MutableInteractionSource() }
+    val debouncedAdd = rememberDebouncedAction { showAddSheet = true }
 
     HcResponsiveContainer(
         modifier = Modifier
@@ -121,15 +134,25 @@ fun HouseholdsScreen(
                         )
                     }
                     Button(
-                        onClick = { showAddSheet = true },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                        shape = RoundedCornerShape(8.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            debouncedAdd()
+                        },
+                        interactionSource = addBtnInteraction,
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .hcPressScale(addBtnInteraction, 0.96f),
+                        colors = ButtonDefaults.buttonColors(containerColor = HcColors.ForestGreen),
+                        shape = RoundedCornerShape(HcRadius.pill),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(hcString(LocR.string.action_add_household), color = HcColors.OnPrimary)
+                        Text(
+                            text = hcString(LocR.string.action_add_household),
+                            color = Color.White,
+                            maxLines = 1
+                        )
                     }
                 }
 
@@ -177,9 +200,19 @@ fun HouseholdsScreen(
                 }
                 uiState.households.isEmpty() -> {
                     HcEmptyState(
-                        icon = HcIcons.HouseholdsGroup,
+                        icon = if (uiState.searchQuery.isNotBlank()) Icons.Outlined.SearchOff else HcIcons.HouseholdsGroup,
                         title = hcString(LocR.string.empty_households_title),
-                        description = hcString(LocR.string.empty_households_desc)
+                        description = hcString(LocR.string.empty_households_desc),
+                        actionLabel = when {
+                            uiState.searchQuery.isNotBlank() -> hcString(LocR.string.search_clear_action)
+                            uiState.selectedFilter != HouseholdFilter.ALL -> hcString(LocR.string.filter_reset_action)
+                            else -> null
+                        },
+                        onActionClick = when {
+                            uiState.searchQuery.isNotBlank() -> { { onSearchChange("") } }
+                            uiState.selectedFilter != HouseholdFilter.ALL -> { { onFilterChange(HouseholdFilter.ALL) } }
+                            else -> null
+                        }
                     )
                 }
                 else -> {
@@ -226,58 +259,50 @@ private fun HouseholdDirectoryRow(
     household: Household,
     onClick: () -> Unit
 ) {
-    val railColor = when (household.riskLevel) {
-        RiskLevel.HIGH -> HcColors.Urgent
-        RiskLevel.MODERATE -> HcColors.Warning
-        RiskLevel.LOW -> HcColors.Primary
-    }
+    val haptic = LocalHapticFeedback.current
+    val debouncedClick = rememberDebouncedAction(onAction = onClick)
+    val isHighRisk = household.riskLevel == RiskLevel.HIGH
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = hcRipple(bounded = true),
+                role = Role.Button
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                debouncedClick()
+            }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .width(3.dp)
-                .height(48.dp)
-                .background(railColor, RoundedCornerShape(2.dp))
-        )
-        HcIconTile(
-            icon = HcIcons.HomeWorkspace,
-            tint = HcColors.Primary,
-            containerColor = HcColors.PrimaryContainer,
-            borderColor = HcColors.PrimaryBorder,
-            size = 40.dp,
-            iconSize = 19.dp
-        )
+                .size(44.dp)
+                .background(
+                    color = if (isHighRisk) HcColors.UrgentContainer else HcColors.PrimaryContainer,
+                    shape = CircleShape
+                )
+                .border(
+                    1.dp,
+                    if (isHighRisk) HcColors.UrgentBorder else HcColors.PrimaryBorder,
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = HcIcons.HomeWorkspace,
+                contentDescription = null,
+                tint = if (isHighRisk) HcColors.Urgent else HcColors.Primary,
+                modifier = Modifier.size(20.dp)
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = household.id,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = HcColors.Primary
-                )
-                Text(
-                    text = "·",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = HcColors.TextTertiary
-                )
-                Text(
-                    text = hcString(LocR.string.members_count, household.totalMembers),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = HcColors.TextTertiary
-                )
-            }
             Text(
                 text = household.headName,
                 style = MaterialTheme.typography.titleMedium,
@@ -286,32 +311,25 @@ private fun HouseholdDirectoryRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${household.hamletOrWard} · ${household.landmark}",
+                text = "${household.id} · ${hcString(LocR.string.members_count, household.totalMembers)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = HcColors.TextSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HcStatusBadge(
-                    label = riskLevelLabel(household.riskLevel),
-                    tone = riskLevelTone(household.riskLevel)
-                )
-                if (household.hasPregnantMember) {
-                    HcStatusBadge(label = "ANC", tone = BadgeTone.WARNING, showDot = false)
-                }
-                if (household.hasInfantMember) {
-                    HcStatusBadge(
-                        label = hcString(LocR.string.filter_infant),
-                        tone = BadgeTone.EMERALD,
-                        showDot = false
-                    )
-                }
-            }
+        }
+        if (isHighRisk) {
+            HcStatusBadge(
+                label = riskLevelLabel(household.riskLevel),
+                tone = BadgeTone.URGENT,
+                showDot = false
+            )
+        } else if (household.hasPregnantMember) {
+            HcStatusBadge(
+                label = hcString(LocR.string.filter_anc),
+                tone = BadgeTone.EMERALD,
+                showDot = false
+            )
         }
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -335,7 +353,8 @@ private fun AddHouseholdSheet(
         notes: String
     ) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
     var headName by remember { mutableStateOf("") }
     var ward by remember { mutableStateOf("Ward 4") }
     var landmark by remember { mutableStateOf("") }
@@ -345,18 +364,12 @@ private fun AddHouseholdSheet(
     var notes by remember { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -399,7 +412,12 @@ private fun AddHouseholdSheet(
                 style = MaterialTheme.typography.labelLarge,
                 color = HcColors.TextPrimary
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 RiskLevel.entries.forEach { level ->
                     HcFilterChip(
                         label = riskLevelLabel(level),
@@ -410,19 +428,41 @@ private fun AddHouseholdSheet(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = hasPregnant,
-                    onCheckedChange = { hasPregnant = it },
-                    colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
-                )
-                Text(hcString(LocR.string.filter_anc), style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(role = Role.Checkbox) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hasPregnant = !hasPregnant
+                    }
+                ) {
+                    Checkbox(
+                        checked = hasPregnant,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hasPregnant = it
+                        },
+                        colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
+                    )
+                    Text(hcString(LocR.string.filter_anc), style = MaterialTheme.typography.bodyMedium)
+                }
                 Spacer(modifier = Modifier.width(16.dp))
-                Checkbox(
-                    checked = hasInfant,
-                    onCheckedChange = { hasInfant = it },
-                    colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
-                )
-                Text(hcString(LocR.string.filter_infant), style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(role = Role.Checkbox) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hasInfant = !hasInfant
+                    }
+                ) {
+                    Checkbox(
+                        checked = hasInfant,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hasInfant = it
+                        },
+                        colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
+                    )
+                    Text(hcString(LocR.string.filter_infant), style = MaterialTheme.typography.bodyMedium)
+                }
             }
 
             OutlinedTextField(
@@ -434,7 +474,11 @@ private fun AddHouseholdSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (showError) {
+            AnimatedVisibility(
+                visible = showError,
+                enter = fadeIn(HcMotion.selectionSpec(reducedMotion)),
+                exit = fadeOut(HcMotion.tapSpec(reducedMotion))
+            ) {
                 Text(
                     text = hcString(LocR.string.validation_required_field),
                     style = MaterialTheme.typography.bodySmall,
@@ -442,37 +486,19 @@ private fun AddHouseholdSheet(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.action_save_household),
+                onCancel = onDismiss,
+                onConfirm = {
+                    if (headName.isBlank()) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showError = true
+                    } else {
+                        onSave(headName, ward, landmark, riskLevel, hasPregnant, hasInfant, notes)
+                    }
                 }
-                Button(
-                    onClick = {
-                        if (headName.isBlank()) {
-                            showError = true
-                        } else {
-                            onSave(headName, ward, landmark, riskLevel, hasPregnant, hasInfant, notes)
-                        }
-                    },
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_save_household), color = HcColors.OnPrimary)
-                }
-            }
+            )
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.hc05.companion.core.data
 
+import com.hc05.companion.core.ai.runtime.RawProtocolDocument
+import com.hc05.companion.core.ai.runtime.SectionAwareProtocolChunker
 import com.hc05.companion.core.database.HcDatabase
 import com.hc05.companion.core.database.SyntheticDataSeeder
 import com.hc05.companion.core.database.entity.ActivityLogEntity
@@ -9,6 +11,7 @@ import com.hc05.companion.core.database.entity.HouseholdEntity
 import com.hc05.companion.core.database.entity.HouseholdMemberEntity
 import com.hc05.companion.core.database.entity.ImportedProtocolEntity
 import com.hc05.companion.core.database.entity.PendingSmsEntity
+import com.hc05.companion.core.database.entity.ProtocolChunkEntity
 import com.hc05.companion.core.database.entity.VisitTaskEntity
 import com.hc05.companion.core.database.entity.WorkerProfileEntity
 import com.hc05.companion.core.model.ActivityLog
@@ -24,6 +27,7 @@ import com.hc05.companion.core.model.HouseholdWithMembers
 import com.hc05.companion.core.model.ImportedProtocol
 import com.hc05.companion.core.model.MemberGender
 import com.hc05.companion.core.model.PendingSms
+import com.hc05.companion.core.model.PersistedProtocolChunk
 import com.hc05.companion.core.model.ProtocolCategory
 import com.hc05.companion.core.model.RiskLevel
 import com.hc05.companion.core.model.SmsDispatchStatus
@@ -58,6 +62,8 @@ interface HcRepository {
     fun observeEmergencyReferrals(): Flow<List<EmergencyReferral>>
     fun observePendingSms(): Flow<List<PendingSms>>
     fun observeImportedProtocols(): Flow<List<ImportedProtocol>>
+    fun observeProtocolChunks(): Flow<List<PersistedProtocolChunk>>
+    suspend fun reindexImportedProtocolsIfNeeded()
 
     suspend fun completeOrUpdateVisit(
         visitId: String,
@@ -199,6 +205,20 @@ class OfflineHcRepository(
 
     override fun observeImportedProtocols(): Flow<List<ImportedProtocol>> =
         database.importedProtocolDao().observeImportedProtocols().map { list -> list.map { it.toModel() } }
+
+    override fun observeProtocolChunks(): Flow<List<PersistedProtocolChunk>> =
+        database.protocolChunkDao().observeAllChunks().map { list -> list.map { it.toModel() } }
+
+    override suspend fun reindexImportedProtocolsIfNeeded() = withContext(Dispatchers.IO) {
+        val protocols = database.importedProtocolDao().getAllImportedProtocols()
+        for (protocol in protocols) {
+            val existing = database.protocolChunkDao().getChunksForProtocol(protocol.id)
+            if (existing.isEmpty() && protocol.contentBody.isNotBlank()) {
+                val entities = buildChunkEntities(protocol, isVerifiedOfficial = false)
+                database.protocolChunkDao().replaceChunksForProtocol(protocol.id, entities)
+            }
+        }
+    }
 
     override suspend fun completeOrUpdateVisit(
         visitId: String,
@@ -564,10 +584,47 @@ class OfflineHcRepository(
             importedAtEpochMillis = now
         )
         database.importedProtocolDao().insertProtocol(protocol)
+        val chunks = buildChunkEntities(protocol, isVerifiedOfficial = false)
+        database.protocolChunkDao().replaceChunksForProtocol(protocol.id, chunks)
     }
 
     override suspend fun deleteImportedProtocol(protocolId: String) = withContext(Dispatchers.IO) {
         database.importedProtocolDao().deleteProtocolById(protocolId)
+        database.protocolChunkDao().deleteChunksForProtocol(protocolId)
+    }
+
+    private fun buildChunkEntities(
+        protocol: ImportedProtocolEntity,
+        isVerifiedOfficial: Boolean
+    ): List<ProtocolChunkEntity> {
+        val indexed = SectionAwareProtocolChunker.chunkDocument(
+            doc = RawProtocolDocument(
+                protocolId = protocol.id,
+                protocolCode = protocol.code,
+                documentTitle = protocol.title,
+                sourceLabel = protocol.sourceFileName,
+                rawContent = protocol.contentBody
+            ),
+            isVerifiedOfficial = isVerifiedOfficial
+        )
+        return indexed.mapIndexed { order, chunk ->
+            ProtocolChunkEntity(
+                chunkId = "${protocol.id}-C$order",
+                protocolId = protocol.id,
+                protocolCode = chunk.citation.protocolCode,
+                documentTitle = chunk.citation.documentTitle,
+                sectionId = chunk.sectionId,
+                sectionTitle = chunk.citation.sectionTitle,
+                pageReference = chunk.citation.pageReference,
+                excerpt = chunk.citation.excerpt,
+                sourceLabel = chunk.citation.sourceLabel,
+                chunkOrder = order,
+                normalizedTokensCsv = chunk.tokens.joinToString(","),
+                int8Scale = chunk.int8Scale,
+                int8Vector = chunk.int8Vector,
+                isVerifiedOfficial = isVerifiedOfficial
+            )
+        }
     }
 
     private fun formatTimeLabel(epochMillis: Long): String {

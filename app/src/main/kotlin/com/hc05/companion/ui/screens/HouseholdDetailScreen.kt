@@ -1,9 +1,19 @@
 package com.hc05.companion.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,14 +27,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.hc05.companion.core.designsystem.BadgeTone
@@ -43,10 +60,16 @@ import com.hc05.companion.core.designsystem.HcEmptyState
 import com.hc05.companion.core.designsystem.HcHairlineDivider
 import com.hc05.companion.core.designsystem.HcIcons
 import com.hc05.companion.core.designsystem.HcLoadingState
+import com.hc05.companion.core.designsystem.HcMotion
 import com.hc05.companion.core.designsystem.HcPanel
+import com.hc05.companion.core.designsystem.HcRadius
 import com.hc05.companion.core.designsystem.HcResponsiveContainer
 import com.hc05.companion.core.designsystem.HcSectionHeader
 import com.hc05.companion.core.designsystem.HcStatusBadge
+import com.hc05.companion.core.designsystem.LocalHcReducedMotion
+import com.hc05.companion.core.designsystem.hcPressScale
+import com.hc05.companion.core.designsystem.hcRipple
+import com.hc05.companion.core.designsystem.rememberDebouncedAction
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.ClinicalTag
@@ -84,6 +107,10 @@ fun HouseholdDetailScreen(
     var activeVisitForModal by remember { mutableStateOf<VisitTask?>(null) }
     var showEditHouseholdSheet by remember { mutableStateOf(false) }
     var memberSheetTarget by remember { mutableStateOf<Pair<Boolean, HouseholdMember?>?>(null) }
+    var notesExpanded by remember { mutableStateOf(true) }
+
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
 
     HcResponsiveContainer(
         modifier = Modifier
@@ -121,10 +148,21 @@ fun HouseholdDetailScreen(
                     ) {
                         item(key = "hh_overview") {
                             val hh = detail.household
+                            val chevronRotation by animateFloatAsState(
+                                targetValue = if (notesExpanded) 180f else 0f,
+                                animationSpec = HcMotion.selectionSpec(reducedMotion),
+                                label = "hh_notes_chevron"
+                            )
+                            val editInteraction = remember { MutableInteractionSource() }
+
                             HcPanel(
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                                modifier = Modifier
+                                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                                    .animateContentSize(HcMotion.componentSpec(reducedMotion)),
                                 containerColor = HcColors.Surface,
-                                borderColor = HcColors.Border
+                                borderColor = HcColors.Border,
+                                shape = RoundedCornerShape(HcRadius.lg),
+                                shadowElevation = 0.dp
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -142,29 +180,68 @@ fun HouseholdDetailScreen(
                                         tone = riskLevelTone(hh.riskLevel)
                                     )
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = hcString(LocR.string.household_detail_notes),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = HcColors.TextSecondary
-                                )
-                                Spacer(modifier = Modifier.height(3.dp))
-                                Text(
-                                    text = hh.notes,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = HcColors.TextPrimary
-                                )
+
                                 Spacer(modifier = Modifier.height(10.dp))
+                                HcHairlineDivider()
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(HcRadius.xs))
+                                        .clickable(role = Role.Button) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            notesExpanded = !notesExpanded
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = hcString(LocR.string.household_detail_notes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = HcColors.TextSecondary
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Outlined.ExpandMore,
+                                        contentDescription = null,
+                                        tint = HcColors.TextSecondary,
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .graphicsLayer { rotationZ = chevronRotation }
+                                    )
+                                }
+
+                                AnimatedVisibility(
+                                    visible = notesExpanded,
+                                    enter = expandVertically(HcMotion.componentSpec(reducedMotion)) +
+                                        fadeIn(HcMotion.selectionSpec(reducedMotion)),
+                                    exit = shrinkVertically(HcMotion.selectionSpec(reducedMotion)) +
+                                        fadeOut(HcMotion.tapSpec(reducedMotion))
+                                ) {
+                                    Text(
+                                        text = hh.notes,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = HcColors.TextPrimary,
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    )
+                                }
+
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
                                 ) {
                                     OutlinedButton(
-                                        onClick = { showEditHouseholdSheet = true },
-                                        modifier = Modifier.heightIn(min = 44.dp),
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            showEditHouseholdSheet = true
+                                        },
+                                        interactionSource = editInteraction,
+                                        modifier = Modifier
+                                            .heightIn(min = 44.dp)
+                                            .hcPressScale(editInteraction, 0.96f),
                                         border = BorderStroke(1.dp, HcColors.BorderStrong),
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        shape = RoundedCornerShape(HcRadius.pill),
+                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.Edit,
@@ -205,7 +282,10 @@ fun HouseholdDetailScreen(
                                         )
                                     }
                                     TextButton(
-                                        onClick = { memberSheetTarget = true to null },
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            memberSheetTarget = true to null
+                                        },
                                         modifier = Modifier.heightIn(min = 48.dp)
                                     ) {
                                         Icon(
@@ -221,22 +301,26 @@ fun HouseholdDetailScreen(
                                         )
                                     }
                                 }
-                                Column(
+                                Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(HcColors.Surface)
+                                        .padding(horizontal = 16.dp),
+                                    shape = RoundedCornerShape(HcRadius.lg),
+                                    color = HcColors.Surface,
+                                    border = BorderStroke(1.dp, HcColors.Border),
+                                    shadowElevation = 0.dp
                                 ) {
-                                    HcHairlineDivider()
-                                    detail.members.forEachIndexed { index, member ->
-                                        MemberRow(
-                                            member = member,
-                                            onClick = { memberSheetTarget = true to member }
-                                        )
-                                        if (index < detail.members.lastIndex) {
-                                            HcHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                                    Column {
+                                        detail.members.forEachIndexed { index, member ->
+                                            MemberRow(
+                                                member = member,
+                                                onClick = { memberSheetTarget = true to member }
+                                            )
+                                            if (index < detail.members.lastIndex) {
+                                                HcHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                                            }
                                         }
                                     }
-                                    HcHairlineDivider()
                                 }
                             }
                         }
@@ -247,64 +331,75 @@ fun HouseholdDetailScreen(
                                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                                         HcSectionHeader(title = hcString(LocR.string.household_detail_visits))
                                     }
-                                    Column(
+                                    Surface(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(HcColors.Surface)
+                                            .padding(horizontal = 16.dp),
+                                        shape = RoundedCornerShape(HcRadius.lg),
+                                        color = HcColors.Surface,
+                                        border = BorderStroke(1.dp, HcColors.Border),
+                                        shadowElevation = 0.dp
                                     ) {
-                                        HcHairlineDivider()
-                                        uiState.visits.forEachIndexed { index, visit ->
-                                            Column(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(16.dp),
-                                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                                            ) {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.CenterVertically
+                                        Column {
+                                            uiState.visits.forEachIndexed { index, visit ->
+                                                val btnInteraction = remember(visit.id) { MutableInteractionSource() }
+                                                Column(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(16.dp),
+                                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                                 ) {
-                                                    Text(
-                                                        text = "${visit.memberName} · ${visitTypeLabel(visit.visitType)}",
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        color = HcColors.TextPrimary,
-                                                        modifier = Modifier.weight(1f)
-                                                    )
-                                                    HcStatusBadge(
-                                                        label = visitStatusLabel(visit.status),
-                                                        tone = visitStatusTone(visit.status)
-                                                    )
-                                                }
-                                                Text(
-                                                    text = visit.reasonSummary,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = HcColors.TextSecondary
-                                                )
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.End
-                                                ) {
-                                                    OutlinedButton(
-                                                        onClick = { activeVisitForModal = visit },
-                                                        modifier = Modifier.heightIn(min = 48.dp),
-                                                        border = BorderStroke(1.dp, HcColors.Primary),
-                                                        shape = RoundedCornerShape(8.dp),
-                                                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                                        verticalAlignment = Alignment.CenterVertically
                                                     ) {
                                                         Text(
-                                                            text = hcString(LocR.string.action_record_visit),
-                                                            style = MaterialTheme.typography.labelLarge,
-                                                            color = HcColors.Primary
+                                                            text = "${visit.memberName} · ${visitTypeLabel(visit.visitType)}",
+                                                            style = MaterialTheme.typography.titleSmall,
+                                                            color = HcColors.TextPrimary,
+                                                            modifier = Modifier.weight(1f)
+                                                        )
+                                                        HcStatusBadge(
+                                                            label = visitStatusLabel(visit.status),
+                                                            tone = visitStatusTone(visit.status)
                                                         )
                                                     }
+                                                    Text(
+                                                        text = visit.reasonSummary,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = HcColors.TextSecondary
+                                                    )
+                                                    Row(
+                                                        modifier = Modifier.fillMaxWidth(),
+                                                        horizontalArrangement = Arrangement.End
+                                                    ) {
+                                                        OutlinedButton(
+                                                            onClick = {
+                                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                                activeVisitForModal = visit
+                                                            },
+                                                            interactionSource = btnInteraction,
+                                                            modifier = Modifier
+                                                                .heightIn(min = 44.dp)
+                                                                .hcPressScale(btnInteraction, 0.96f),
+                                                            border = BorderStroke(1.dp, HcColors.PrimaryBorder),
+                                                            shape = RoundedCornerShape(HcRadius.pill),
+                                                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                                                        ) {
+                                                            Text(
+                                                                text = hcString(LocR.string.action_record_visit),
+                                                                style = MaterialTheme.typography.labelLarge,
+                                                                color = HcColors.Primary
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                if (index < uiState.visits.lastIndex) {
+                                                    HcHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
                                                 }
                                             }
-                                            if (index < uiState.visits.lastIndex) {
-                                                HcHairlineDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                                            }
                                         }
-                                        HcHairlineDivider()
                                     }
                                 }
                             }
@@ -361,17 +456,48 @@ private fun MemberRow(
     member: HouseholdMember,
     onClick: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
+    val debouncedClick = rememberDebouncedAction(onAction = onClick)
     val ageText = if (member.ageYears > 0) "${member.ageYears}y" else "${member.ageMonths}m"
     val tagLabel = clinicalTagLabel(member.clinicalTag)
+    val initial = member.fullName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "M"
+    val isUrgentTag = member.clinicalTag == ClinicalTag.HIGH_RISK_ANC
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = hcRipple(bounded = true),
+                role = Role.Button
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                debouncedClick()
+            }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .background(
+                    if (isUrgentTag) HcColors.UrgentContainer else HcColors.PrimaryContainer,
+                    CircleShape
+                )
+                .border(
+                    1.dp,
+                    if (isUrgentTag) HcColors.UrgentBorder else HcColors.PrimaryBorder,
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = initial,
+                style = MaterialTheme.typography.titleSmall,
+                color = if (isUrgentTag) HcColors.Urgent else HcColors.PrimaryDark
+            )
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -400,12 +526,12 @@ private fun MemberRow(
                 }
             }
             Text(
-                text = "${member.relationshipToHead} · Next: ${member.nextDueLabel}",
+                text = "${member.relationshipToHead} · ${member.nextDueLabel}",
                 style = MaterialTheme.typography.bodySmall,
                 color = HcColors.TextSecondary
             )
             val historySummary = listOfNotNull(
-                member.bloodGroup.takeIf { it.isNotBlank() }?.let { "Blood $it" },
+                member.bloodGroup.takeIf { it.isNotBlank() },
                 member.chronicConditions.takeIf { it.isNotBlank() },
                 member.lastVitalsSummary.takeIf { it.isNotBlank() }
             ).joinToString(" · ")

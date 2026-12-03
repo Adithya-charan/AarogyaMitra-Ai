@@ -5,10 +5,17 @@ import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,8 +36,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -52,9 +59,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.hc05.companion.core.ai.runtime.DocumentExtractionResult
+import com.hc05.companion.core.ai.runtime.LocalProtocolTextExtractor
 import com.hc05.companion.core.designsystem.BadgeTone
 import com.hc05.companion.core.designsystem.HcColors
 import com.hc05.companion.core.designsystem.HcDetailTopBar
@@ -62,9 +75,14 @@ import com.hc05.companion.core.designsystem.HcEmptyState
 import com.hc05.companion.core.designsystem.HcFilterChip
 import com.hc05.companion.core.designsystem.HcHairlineDivider
 import com.hc05.companion.core.designsystem.HcIcons
+import com.hc05.companion.core.designsystem.HcMotion
+import com.hc05.companion.core.designsystem.HcRadius
 import com.hc05.companion.core.designsystem.HcResponsiveContainer
 import com.hc05.companion.core.designsystem.HcSearchBar
 import com.hc05.companion.core.designsystem.HcStatusBadge
+import com.hc05.companion.core.designsystem.LocalHcReducedMotion
+import com.hc05.companion.core.designsystem.hcPressScale
+import com.hc05.companion.core.designsystem.hcRipple
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.ImportedProtocol
@@ -99,6 +117,8 @@ fun ProtocolLibraryScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(ProtocolCategory.ALL) }
@@ -116,13 +136,16 @@ fun ProtocolLibraryScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         try {
             val fileName = resolveFileName(context, uri)
-            val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
-                reader.readText().take(24_000)
-            }?.trim().orEmpty()
-            if (content.isBlank()) {
-                scope.launch { snackbarHostState.showSnackbar(importErrorText) }
-            } else {
-                pendingImport = PendingDocumentImport(fileName = fileName, content = content)
+            val result = context.contentResolver.openInputStream(uri)?.use { stream ->
+                LocalProtocolTextExtractor.extractFromStream(fileName, stream)
+            }
+            when (result) {
+                is DocumentExtractionResult.Success -> {
+                    pendingImport = PendingDocumentImport(fileName = fileName, content = result.text)
+                }
+                is DocumentExtractionResult.UnsupportedOrEmpty, null -> {
+                    scope.launch { snackbarHostState.showSnackbar(importErrorText) }
+                }
             }
         } catch (_: Exception) {
             scope.launch { snackbarHostState.showSnackbar(importErrorText) }
@@ -178,6 +201,7 @@ fun ProtocolLibraryScreen(
                 .navigationBarsPadding()
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
+                val importInteraction = remember { MutableInteractionSource() }
                 HcDetailTopBar(
                     title = hcString(LocR.string.protocols_title),
                     subtitle = hcString(LocR.string.protocols_subtitle),
@@ -186,12 +210,16 @@ fun ProtocolLibraryScreen(
                     trailingContent = {
                         OutlinedButton(
                             onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 docPickerLauncher.launch(arrayOf("text/plain", "text/markdown", "text/*"))
                             },
-                            modifier = Modifier.heightIn(min = 44.dp),
+                            interactionSource = importInteraction,
+                            modifier = Modifier
+                                .heightIn(min = 44.dp)
+                                .hcPressScale(importInteraction, 0.96f),
                             border = BorderStroke(1.dp, HcColors.Primary),
-                            shape = RoundedCornerShape(8.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                            shape = RoundedCornerShape(HcRadius.pill),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.UploadFile,
@@ -255,9 +283,19 @@ fun ProtocolLibraryScreen(
 
                 if (filtered.isEmpty()) {
                     HcEmptyState(
-                        icon = HcIcons.ProtocolManual,
+                        icon = if (searchQuery.isNotBlank()) Icons.Outlined.SearchOff else HcIcons.ProtocolManual,
                         title = hcString(LocR.string.protocols_empty_title),
-                        description = hcString(LocR.string.protocols_empty_desc)
+                        description = hcString(LocR.string.protocols_empty_desc),
+                        actionLabel = when {
+                            searchQuery.isNotBlank() -> hcString(LocR.string.search_clear_action)
+                            selectedCategory != ProtocolCategory.ALL -> hcString(LocR.string.filter_reset_action)
+                            else -> null
+                        },
+                        onActionClick = when {
+                            searchQuery.isNotBlank() -> { { searchQuery = "" } }
+                            selectedCategory != ProtocolCategory.ALL -> { { selectedCategory = ProtocolCategory.ALL } }
+                            else -> null
+                        }
                     )
                 } else {
                     LazyColumn(
@@ -319,10 +357,27 @@ private fun ProtocolDocumentRow(
     onToggle: () -> Unit,
     onDeleteImported: (() -> Unit)?
 ) {
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = HcMotion.selectionSpec(reducedMotion),
+        label = "proto_chevron"
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onToggle)
+            .animateContentSize(HcMotion.componentSpec(reducedMotion))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = hcRipple(bounded = true),
+                role = Role.Button
+            ) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onToggle()
+            }
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(
@@ -350,7 +405,10 @@ private fun ProtocolDocumentRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onDeleteImported != null) {
                     IconButton(
-                        onClick = onDeleteImported,
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onDeleteImported()
+                        },
                         modifier = Modifier.size(40.dp)
                     ) {
                         Icon(
@@ -362,9 +420,10 @@ private fun ProtocolDocumentRow(
                     }
                 }
                 Icon(
-                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    imageVector = Icons.Outlined.ExpandMore,
                     contentDescription = null,
-                    tint = HcColors.TextSecondary
+                    tint = HcColors.TextSecondary,
+                    modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
                 )
             }
         }
@@ -382,7 +441,13 @@ private fun ProtocolDocumentRow(
             color = HcColors.TextSecondary
         )
 
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(HcMotion.componentSpec(reducedMotion)) +
+                fadeIn(HcMotion.selectionSpec(reducedMotion)),
+            exit = shrinkVertically(HcMotion.selectionSpec(reducedMotion)) +
+                fadeOut(HcMotion.tapSpec(reducedMotion))
+        ) {
             Column {
                 Spacer(modifier = Modifier.height(12.dp))
                 HcHairlineDivider()
@@ -404,12 +469,14 @@ private fun ImportDocumentDialog(
     onDismiss: () -> Unit,
     onConfirm: (title: String, category: ProtocolCategory) -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     var title by remember(initialTitle) { mutableStateOf(initialTitle) }
     var category by remember { mutableStateOf(ProtocolCategory.MATERNAL) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = HcColors.Surface,
+        shape = RoundedCornerShape(HcRadius.lg),
         title = {
             Text(
                 text = hcString(LocR.string.action_import_document),
@@ -427,7 +494,7 @@ private fun ImportDocumentDialog(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Protocol Title") },
+                    label = { Text(hcString(LocR.string.label_protocol_title)) },
                     singleLine = true,
                     colors = hcTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
@@ -458,14 +525,22 @@ private fun ImportDocumentDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(title.ifBlank { fileName }, category) },
-                colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary)
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onConfirm(title.ifBlank { fileName }, category)
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
+                shape = RoundedCornerShape(HcRadius.pill),
+                modifier = Modifier.heightIn(min = 44.dp)
             ) {
-                Text(hcString(LocR.string.action_save), color = HcColors.OnPrimary)
+                Text(hcString(LocR.string.action_save), color = Color.White)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = 44.dp)
+            ) {
                 Text(hcString(LocR.string.action_cancel), color = HcColors.TextSecondary)
             }
         }

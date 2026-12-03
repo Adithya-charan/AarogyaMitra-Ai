@@ -1,6 +1,9 @@
 package com.hc05.companion.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,25 +12,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,11 +31,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.hc05.companion.core.designsystem.HcColors
+import com.hc05.companion.core.designsystem.HcConfirmDialog
 import com.hc05.companion.core.designsystem.HcFilterChip
 import com.hc05.companion.core.designsystem.HcHairlineDivider
+import com.hc05.companion.core.designsystem.HcModalBottomSheet
+import com.hc05.companion.core.designsystem.HcMotion
+import com.hc05.companion.core.designsystem.HcSheetActionRow
+import com.hc05.companion.core.designsystem.LocalHcReducedMotion
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.ClinicalTag
@@ -65,7 +69,8 @@ fun EditHouseholdSheet(
         notes: String
     ) -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
     var headName by remember(household.id) { mutableStateOf(household.headName) }
     var ward by remember(household.id) { mutableStateOf(household.hamletOrWard) }
     var landmark by remember(household.id) { mutableStateOf(household.landmark) }
@@ -75,18 +80,12 @@ fun EditHouseholdSheet(
     var notes by remember(household.id) { mutableStateOf(household.notes) }
     var showError by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
@@ -129,7 +128,12 @@ fun EditHouseholdSheet(
                 style = MaterialTheme.typography.labelLarge,
                 color = HcColors.TextPrimary
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 RiskLevel.entries.forEach { level ->
                     HcFilterChip(
                         label = riskLevelLabel(level),
@@ -140,19 +144,41 @@ fun EditHouseholdSheet(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = hasPregnant,
-                    onCheckedChange = { hasPregnant = it },
-                    colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
-                )
-                Text(hcString(LocR.string.filter_anc), style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(role = Role.Checkbox) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hasPregnant = !hasPregnant
+                    }
+                ) {
+                    Checkbox(
+                        checked = hasPregnant,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hasPregnant = it
+                        },
+                        colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
+                    )
+                    Text(hcString(LocR.string.filter_anc), style = MaterialTheme.typography.bodyMedium)
+                }
                 Spacer(modifier = Modifier.width(16.dp))
-                Checkbox(
-                    checked = hasInfant,
-                    onCheckedChange = { hasInfant = it },
-                    colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
-                )
-                Text(hcString(LocR.string.filter_infant), style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(role = Role.Checkbox) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hasInfant = !hasInfant
+                    }
+                ) {
+                    Checkbox(
+                        checked = hasInfant,
+                        onCheckedChange = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hasInfant = it
+                        },
+                        colors = CheckboxDefaults.colors(checkedColor = HcColors.Primary)
+                    )
+                    Text(hcString(LocR.string.filter_infant), style = MaterialTheme.typography.bodyMedium)
+                }
             }
 
             OutlinedTextField(
@@ -164,7 +190,11 @@ fun EditHouseholdSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (showError) {
+            AnimatedVisibility(
+                visible = showError,
+                enter = fadeIn(HcMotion.selectionSpec(reducedMotion)),
+                exit = fadeOut(HcMotion.tapSpec(reducedMotion))
+            ) {
                 Text(
                     text = hcString(LocR.string.validation_required_field),
                     style = MaterialTheme.typography.bodySmall,
@@ -172,37 +202,19 @@ fun EditHouseholdSheet(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.action_save),
+                onCancel = onDismiss,
+                onConfirm = {
+                    if (headName.isBlank()) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showError = true
+                    } else {
+                        onSave(headName, ward, landmark, riskLevel, hasPregnant, hasInfant, notes)
+                    }
                 }
-                Button(
-                    onClick = {
-                        if (headName.isBlank()) {
-                            showError = true
-                        } else {
-                            onSave(headName, ward, landmark, riskLevel, hasPregnant, hasInfant, notes)
-                        }
-                    },
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_save), color = HcColors.OnPrimary)
-                }
-            }
+            )
         }
     }
 }
@@ -216,7 +228,8 @@ fun MemberProfileSheet(
     onSave: (HouseholdMember) -> Unit,
     onDelete: ((memberId: String) -> Unit)? = null
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
     var fullName by remember(existingMember?.id) { mutableStateOf(existingMember?.fullName ?: "") }
     var ageYears by remember(existingMember?.id) { mutableStateOf((existingMember?.ageYears ?: 0).toString()) }
     var ageMonths by remember(existingMember?.id) { mutableStateOf((existingMember?.ageMonths ?: 0).toString()) }
@@ -232,19 +245,14 @@ fun MemberProfileSheet(
     var lastVitals by remember(existingMember?.id) { mutableStateOf(existingMember?.lastVitalsSummary ?: "") }
     var notes by remember(existingMember?.id) { mutableStateOf(existingMember?.notes ?: "") }
     var showError by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Row(
@@ -263,7 +271,13 @@ fun MemberProfileSheet(
                     modifier = Modifier.weight(1f)
                 )
                 if (existingMember != null && onDelete != null) {
-                    TextButton(onClick = { onDelete(existingMember.id) }) {
+                    TextButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            showDeleteConfirm = true
+                        },
+                        modifier = Modifier.heightIn(min = 44.dp)
+                    ) {
                         Text(hcString(LocR.string.action_delete), color = HcColors.Urgent)
                     }
                 }
@@ -306,7 +320,12 @@ fun MemberProfileSheet(
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 MemberGender.entries.forEach { g ->
                     HcFilterChip(
                         label = g.name.lowercase().replaceFirstChar { it.uppercase() },
@@ -351,7 +370,7 @@ fun MemberProfileSheet(
             ) {
                 ClinicalTag.entries.forEach { tag ->
                     HcFilterChip(
-                        label = clinicalTagLabel(tag) ?: "Standard",
+                        label = clinicalTagLabel(tag) ?: hcString(LocR.string.risk_low),
                         selected = clinicalTag == tag,
                         onClick = { clinicalTag = tag }
                     )
@@ -411,7 +430,11 @@ fun MemberProfileSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (showError) {
+            AnimatedVisibility(
+                visible = showError,
+                enter = fadeIn(HcMotion.selectionSpec(reducedMotion)),
+                exit = fadeOut(HcMotion.tapSpec(reducedMotion))
+            ) {
                 Text(
                     text = hcString(LocR.string.validation_required_field),
                     style = MaterialTheme.typography.bodySmall,
@@ -420,56 +443,53 @@ fun MemberProfileSheet(
             }
 
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
-                }
-                Button(
-                    onClick = {
-                        if (fullName.isBlank()) {
-                            showError = true
-                        } else {
-                            onSave(
-                                HouseholdMember(
-                                    id = existingMember?.id ?: "",
-                                    householdId = householdId,
-                                    fullName = fullName,
-                                    ageYears = ageYears.toIntOrNull() ?: 0,
-                                    ageMonths = ageMonths.toIntOrNull() ?: 0,
-                                    gender = gender,
-                                    relationshipToHead = relationship,
-                                    clinicalTag = clinicalTag,
-                                    nextDueLabel = nextDue,
-                                    notes = notes,
-                                    bloodGroup = bloodGroup,
-                                    chronicConditions = chronicConditions,
-                                    allergies = allergies,
-                                    maternalGestationalInfo = maternalInfo,
-                                    immunisationHistory = immunisationHistory,
-                                    lastVitalsSummary = lastVitals
-                                )
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.action_save),
+                onCancel = onDismiss,
+                onConfirm = {
+                    if (fullName.isBlank()) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showError = true
+                    } else {
+                        onSave(
+                            HouseholdMember(
+                                id = existingMember?.id ?: "",
+                                householdId = householdId,
+                                fullName = fullName,
+                                ageYears = ageYears.toIntOrNull() ?: 0,
+                                ageMonths = ageMonths.toIntOrNull() ?: 0,
+                                gender = gender,
+                                relationshipToHead = relationship,
+                                clinicalTag = clinicalTag,
+                                nextDueLabel = nextDue,
+                                notes = notes,
+                                bloodGroup = bloodGroup,
+                                chronicConditions = chronicConditions,
+                                allergies = allergies,
+                                maternalGestationalInfo = maternalInfo,
+                                immunisationHistory = immunisationHistory,
+                                lastVitalsSummary = lastVitals
                             )
-                        }
-                    },
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_save), color = HcColors.OnPrimary)
+                        )
+                    }
                 }
-            }
+            )
         }
+    }
+
+    if (showDeleteConfirm && existingMember != null && onDelete != null) {
+        HcConfirmDialog(
+            title = hcString(LocR.string.member_remove_confirm_title),
+            message = hcString(LocR.string.member_remove_confirm_body, existingMember.fullName),
+            confirmLabel = hcString(LocR.string.action_delete),
+            cancelLabel = hcString(LocR.string.action_cancel),
+            confirmDestructive = true,
+            onConfirm = {
+                showDeleteConfirm = false
+                onDelete(existingMember.id)
+            },
+            onDismiss = { showDeleteConfirm = false }
+        )
     }
 }

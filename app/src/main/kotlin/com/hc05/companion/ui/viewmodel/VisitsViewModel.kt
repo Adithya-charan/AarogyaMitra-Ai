@@ -11,10 +11,12 @@ import com.hc05.companion.core.model.VisitPriority
 import com.hc05.companion.core.model.VisitStatus
 import com.hc05.companion.core.model.VisitTask
 import com.hc05.companion.core.model.VisitType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -124,7 +126,7 @@ class VisitsViewModel(
             completedCount = allVisits.count { it.status == VisitStatus.COMPLETED || it.status == VisitStatus.REFERRED },
             isLoading = false
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = VisitsUiState()
@@ -155,6 +157,18 @@ class VisitsViewModel(
     ) {
         viewModelScope.launch {
             repository.completeOrUpdateVisit(visitId, status, bp, tempC, notes)
+        }
+    }
+
+    fun restoreVisitSnapshot(snapshot: VisitTask) {
+        viewModelScope.launch {
+            repository.completeOrUpdateVisit(
+                visitId = snapshot.id,
+                status = snapshot.status,
+                bp = snapshot.recordedBp,
+                tempC = snapshot.recordedTempC,
+                notes = snapshot.clinicalNotes
+            )
         }
     }
 

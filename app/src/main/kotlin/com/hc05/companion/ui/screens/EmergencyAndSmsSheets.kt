@@ -2,8 +2,11 @@ package com.hc05.companion.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,11 +32,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,15 +43,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.hc05.companion.core.designsystem.BadgeTone
 import com.hc05.companion.core.designsystem.HcColors
 import com.hc05.companion.core.designsystem.HcHairlineDivider
 import com.hc05.companion.core.designsystem.HcIconTile
 import com.hc05.companion.core.designsystem.HcIcons
+import com.hc05.companion.core.designsystem.HcModalBottomSheet
+import com.hc05.companion.core.designsystem.HcMotion
 import com.hc05.companion.core.designsystem.HcPanel
+import com.hc05.companion.core.designsystem.HcRadius
+import com.hc05.companion.core.designsystem.HcSheetActionRow
 import com.hc05.companion.core.designsystem.HcStatusBadge
+import com.hc05.companion.core.designsystem.LocalHcReducedMotion
+import com.hc05.companion.core.designsystem.hcPressScale
 import com.hc05.companion.core.localization.R as LocR
 import com.hc05.companion.core.localization.hcString
 import com.hc05.companion.core.model.PendingSms
@@ -73,25 +81,23 @@ fun EmergencyReferralSheet(
     onDeleteSms: (smsId: String) -> Unit
 ) {
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalHcReducedMotion.current
     var patientName by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
     var recipientNumber by remember { mutableStateOf("108") }
     var showValidationError by remember { mutableStateOf(false) }
     val facility = hcString(LocR.string.referral_facility_default)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    val call108Interaction = remember { MutableInteractionSource() }
+    val call102Interaction = remember { MutableInteractionSource() }
+
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -112,16 +118,19 @@ fun EmergencyReferralSheet(
                 )
             }
 
+            // Immediate call triggers — never delayed by decorative motion
             Button(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:108"))
-                    context.startActivity(intent)
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:108")))
                 },
+                interactionSource = call108Interaction,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 52.dp),
+                    .heightIn(min = 52.dp)
+                    .hcPressScale(call108Interaction, 0.975f),
                 colors = ButtonDefaults.buttonColors(containerColor = HcColors.Urgent),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(HcRadius.pill)
             ) {
                 Icon(Icons.Outlined.Call, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
@@ -130,14 +139,16 @@ fun EmergencyReferralSheet(
 
             OutlinedButton(
                 onClick = {
-                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:102"))
-                    context.startActivity(intent)
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:102")))
                 },
+                interactionSource = call102Interaction,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 50.dp),
+                    .heightIn(min = 50.dp)
+                    .hcPressScale(call102Interaction, 0.975f),
                 border = BorderStroke(1.dp, HcColors.UrgentBorder),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(HcRadius.pill)
             ) {
                 Icon(
                     Icons.Outlined.Call,
@@ -210,7 +221,11 @@ fun EmergencyReferralSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (showValidationError) {
+            AnimatedVisibility(
+                visible = showValidationError,
+                enter = fadeIn(HcMotion.selectionSpec(reducedMotion)),
+                exit = fadeOut(HcMotion.tapSpec(reducedMotion))
+            ) {
                 Text(
                     text = hcString(LocR.string.validation_required_field),
                     style = MaterialTheme.typography.bodySmall,
@@ -218,39 +233,21 @@ fun EmergencyReferralSheet(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 50.dp),
-                    border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.action_cancel), color = HcColors.TextPrimary)
+            HcSheetActionRow(
+                cancelLabel = hcString(LocR.string.action_cancel),
+                primaryLabel = hcString(LocR.string.referral_save_btn),
+                onCancel = onDismiss,
+                onConfirm = {
+                    if (patientName.isBlank() || reason.isBlank()) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showValidationError = true
+                    } else {
+                        onSaveReferral(patientName, reason, facility, "108 Ambulance", recipientNumber)
+                        patientName = ""
+                        reason = ""
+                    }
                 }
-                Button(
-                    onClick = {
-                        if (patientName.isBlank() || reason.isBlank()) {
-                            showValidationError = true
-                        } else {
-                            onSaveReferral(patientName, reason, facility, "108 Ambulance", recipientNumber)
-                            patientName = ""
-                            reason = ""
-                        }
-                    },
-                    modifier = Modifier
-                        .weight(1.4f)
-                        .heightIn(min = 50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(hcString(LocR.string.referral_save_btn), color = HcColors.OnPrimary)
-                }
-            }
+            )
 
             HcHairlineDivider()
 
@@ -298,20 +295,15 @@ fun SmsQueueSheet(
     onDeleteSms: (smsId: String) -> Unit
 ) {
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val haptic = LocalHapticFeedback.current
+    val closeInteraction = remember { MutableInteractionSource() }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = HcColors.Surface,
-        dragHandle = null
-    ) {
+    HcModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -359,12 +351,17 @@ fun SmsQueueSheet(
             }
 
             Button(
-                onClick = onDismiss,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onDismiss()
+                },
+                interactionSource = closeInteraction,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 50.dp),
+                    .heightIn(min = 50.dp)
+                    .hcPressScale(closeInteraction, 0.975f),
                 colors = ButtonDefaults.buttonColors(containerColor = HcColors.Primary),
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(HcRadius.md)
             ) {
                 Text(hcString(LocR.string.action_close), color = HcColors.OnPrimary)
             }
@@ -379,6 +376,7 @@ private fun PendingSmsCard(
     onMarkSent: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     val statusLabel = when (sms.status) {
         SmsDispatchStatus.QUEUED -> hcString(LocR.string.sms_status_queued)
         SmsDispatchStatus.DISPATCHED_TO_APP -> hcString(LocR.string.sms_status_opened)
@@ -421,12 +419,15 @@ private fun PendingSmsCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedButton(
-                onClick = onOpenSmsApp,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onOpenSmsApp()
+                },
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 44.dp),
                 border = BorderStroke(1.dp, HcColors.Primary),
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(HcRadius.sm),
                 contentPadding = PaddingValues(horizontal = 10.dp)
             ) {
                 Icon(Icons.Outlined.Sms, contentDescription = null, tint = HcColors.Primary, modifier = Modifier.size(16.dp))
@@ -435,10 +436,13 @@ private fun PendingSmsCard(
             }
             if (sms.status != SmsDispatchStatus.CONFIRMED_SENT) {
                 OutlinedButton(
-                    onClick = onMarkSent,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onMarkSent()
+                    },
                     modifier = Modifier.heightIn(min = 44.dp),
                     border = BorderStroke(1.dp, HcColors.BorderStrong),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(HcRadius.sm),
                     contentPadding = PaddingValues(horizontal = 10.dp)
                 ) {
                     Icon(Icons.Outlined.Check, contentDescription = null, tint = HcColors.Primary, modifier = Modifier.size(16.dp))
@@ -447,7 +451,10 @@ private fun PendingSmsCard(
                 }
             }
             IconButton(
-                onClick = onDelete,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onDelete()
+                },
                 modifier = Modifier.size(44.dp)
             ) {
                 Icon(
