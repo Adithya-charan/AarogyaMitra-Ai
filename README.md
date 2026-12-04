@@ -1,4 +1,6 @@
-# HC-05 — Frontline Health-Worker Companion (Android)
+# AarogyaMitra-Ai
+
+## HC-05 — Frontline Health-Worker Companion (Android)
 
 An offline-first native Android companion application built with **Kotlin**, **Jetpack Compose**, **Material 3**, **MVVM**, and **Room Database** for ASHA and ANM workers operating in low-connectivity rural areas.
 
